@@ -1,0 +1,234 @@
+<!-- Twist Space Technology (Nxer) 适配 -->
+<!-- 依赖 GregTech5U-GTNH.xml 的 init 段函数 -->
+<oo>
+	<tileentity id="BaseMetaTileEntity">
+	<!--region Nxer's机器-->
+	<line displayname="§b§k6§r§b恒星-行星系数§k6">
+		if (nbt['stellarAndPlanetCoefficient']>=0 && (nbt['mID']==19014)){return GOLD+nbt['stellarAndPlanetCoefficient']}
+	</line>
+	<line displayname="§b§k6§r§b轨道等级§k6">
+		if (nbt['motorTier']>=0 && (nbt['mID']==19013)){return GOLD+nbt['motorTier']}
+	</line>
+	<line displayname="§b§k6§r§b过载时间§k6">
+		if (nbt['overloadTime']>=0 && nbt['mID']==19013){return GOLD+formatTimes(nbt['overloadTime'])}
+	</line>
+	<line displayname="§b§k6§r§b引力透镜时间§k6">
+		if (nbt['gravitationalLensTime']>=0 && nbt['mID']==19014){return GOLD+formatTimes(nbt['gravitationalLensTime'])}
+	</line>
+	<line displayname="§b§k6§r§b顶点环数§k6">
+		if (nbt['speedTotal']>=0 && (nbt['mID']==19003)){return GOLD+nbt['speedTotal']}
+	</line>
+	<line displayname="§b§k6§r§b环数§k6">
+		if (nbt['rings']>=0 && (nbt['mID']==19007)){return GOLD+nbt['rings']}
+	</line>
+	<line displayname="§b§k6§r§b线圈数§k6">
+		if (nbt['piece']>=0 && (nbt['mID']==19008)){return GOLD+nbt['piece']}
+	</line>
+	<line displayname="§b§k6§r§b层数§k6">
+		if (nbt['piece']>=0 && (nbt['mID']==19009)){return GOLD+nbt['piece']}
+		if (nbt['piece']>=0 && (nbt['mID']==19011)){return GOLD+nbt['piece']}
+	</line>
+	<line displayname="§b§k6§r§b发生器等级§k6">
+		var Gent=['遏制','终极遏制','粗制','原始','稳定','先进','卓越','异星','完美','太初','鸿蒙'];
+		if (nbt['fieldGeneratorTier']>=0 && (nbt['mID']==19010||nbt['mID']==19012)){return GOLD+Gent[nbt['fieldGeneratorTier']-1]}
+	</line>
+	<line displayname="§b§k6§r§b并行数§k6">
+		if (nbt['rings']>=0 && (nbt['mID']==19007)){return GOLD+nbt['rings']*8}
+		if (nbt['piece']>=0 && (nbt['mID']==19008 || nbt['mID']==19009)){return GOLD+nbt['piece']*8}
+		if (nbt['piece']>=0 && (nbt['mID']==19011)){return GOLD+nbt['piece']*24}
+	</line>
+	<line displayname="§b§k6§r§b无损超频§k6">
+		if (nbt['enablePerfectOverclockSignal']==0 && (nbt['mID']==19002)){return AQUA+"不那么高贵的有损"}
+		if (nbt['speedTotal']<8 && (nbt['mID']==19003)){return AQUA+"不那么高贵的有损"}
+		if (nbt['piece']<16 && (nbt['mID']==19011)){return AQUA+"不那么高贵的有损"}
+		if (nbt['enablePerfectOverclockSignal']==1 && (nbt['mID']==19002)){return GOLD+"高贵的无损"}
+		if (nbt['speedTotal']>=8 && (nbt['mID']==19003)){return GOLD+"高贵的无损"}
+		if (nbt['piece']>=16 && (nbt['mID']==19011)){return GOLD+"高贵的无损"}
+	</line>
+	<line displayname="§b机器模式">
+		if (nbt['mID']==19001)
+		switch(nbt['mode']){
+			case 0:return Mode("深度化学扭曲仪");break;
+			case 1:return Mode("化学反应釜");break;
+		}
+		if (nbt['mID']==19002 )
+		switch(nbt['mode']){
+			case 0:return Mode("激光蚀刻模式");break;
+			case 1:return Mode("光子掌控者");break;
+		}
+		if (nbt['mID']==19003 )
+		switch(nbt['mode']){
+			case 0:return Mode("奇迹顶点模式");break;
+			case 1:return Mode("量子逆变模式");break;
+		}
+		if (nbt['mID']==19004 )
+		switch(nbt['mode']){
+			case 0:return Mode("压模机");break;
+			case 1:return Mode("卷板机");break;
+			case 2:return Mode("冲压机床");break;
+			case 3:return Mode("锻造锤");break;
+		}
+		if (nbt['mID']==19005 )
+		switch(nbt['mode']){
+			case 0:return Mode("流体固化模式");break;
+			case 1:return Mode("流体提取模式");break;
+		}
+		if (nbt['mID']==19006 ){return Mode("搅拌机")}
+		if (nbt['mID']==19007 )
+		switch(nbt['mode']){
+			case 0:return Mode("电磁离析机");break;
+			case 1:return Mode("磁化机");break;
+		}
+		if (nbt['mID']==19008 ){return Mode("线材扎机")}
+		if (nbt['mID']==19009 )
+		switch(nbt['mode']){
+			case 0:return Mode("切割机模式");break;
+			case 1:return Mode("切片机模式");break;
+			case 2:return Mode("车床模式");break;
+		}
+		if (nbt['mID']==19010)
+		switch(nbt['mode']){
+			case 0:return Mode("压缩机模式");break;
+			case 1:return Mode("提取机模式");break;
+			case 2:return Mode("粒子对撞机模式");break;
+			case 3:return Mode("电动聚爆压缩机");break;
+		}
+		if (nbt['mID']==19011)
+		switch(nbt['mode']){
+			case 0:return Mode("电解机模式");break;
+			case 1:return Mode("离心机模式");break;
+		}
+		if (nbt['mID']==19012)
+		switch(nbt['mode']){
+			case 0:return Mode("高压釜模式");break;
+			case 1:return Mode("晶胞铸造器");break;
+			case 2:return Mode("化学浸洗机");break;
+		}
+		if (nbt['mID']==19014)
+		switch(nbt['mode']){
+			case 0:return Mode("发电模式");break;
+			case 1:return Mode("浓缩光子模式");break;
+		}
+		if (nbt['mID']==19016)
+		switch(nbt['mode']){
+			case 0:return Mode("合金冶炼炉模式");break;
+			case 1:return Mode("恒星锻炉模式");break;
+		}
+		if (nbt['mID']==19025)
+		switch(nbt['mode']){
+			case 0:return Mode("细菌培养缸模式");break;
+			case 1:return Mode("培养缸自动化模式");break;
+			case 2:return Mode("酿造室模式");break;
+			case 3:return Mode("发酵槽模式");break;
+		}
+		if (nbt['mID']==19500)
+		switch(nbt['mode']){
+			case 0:return Mode("符文雕刻模式");break;
+			case 1:return Mode("魔力灌注模式");break;
+		}
+		if (nbt['mID']==19031)
+		switch(nbt['mode']){
+			case 0:return Mode("蒸馏塔模式");break;
+			case 1:return Mode("蒸馏室模式");break;
+		}
+		if (nbt['mID']==19037)
+		switch(nbt['mode']){
+			case 0:return Mode("熔炉模式");break;
+			case 1:return Mode("合金炉模式");break;
+		}
+		if (nbt['mID']==19046)
+		switch(nbt['mode']){
+			case 0:return Mode("电弧炉");break;
+			case 1:return Mode("等离子电弧炉");break;
+			case 2:return Mode("聚变反应堆");break;
+			case 3:return Mode("星核发生器");break;
+		}
+		if (nbt['mID']==19048)
+		switch(nbt['fluidMode']){
+			case 0:return Mode("装罐机");break;
+			case 1:return Mode("流体灌装机");break;
+		}
+		if (nbt['mID']==19052)
+		switch(nbt['fluidMode']){
+			case 0:return Mode("装罐机");break;
+			case 1:return Mode("流体灌装机");break;
+		}
+		if (nbt['mID']==19030){
+			if (nbt['isWirelessMode']==0){
+				switch(nbt['mode']){
+					case 0:return Mode("高速模式");break;
+					case 1:return Mode("饕餮模式");break;
+				}
+			}else{return LPURPLE+"无线模式"}
+		}
+	</line>
+	<line displayname="§b聚变线圈等级">
+		var fusionCoil = ['超导线圈','压缩聚变','进阶压缩聚变','MK-II原型','MK-II','进阶高能线圈'];
+		if (nbt['mID']==19046 && nbt['compactFusionCoilTier']>0){return fusionCoil[nbt['compactFusionCoilTier']-1]}
+	</line>
+	<line displayname="§d龙蛋:">
+		if (nbt['mID']==19026){
+			return LPURPLE+nbt['mDragonEggs']+
+			"\\n"+"§a爬行者蛋:"+TAB+ALIGNRIGHT+GREEN+nbt['mCrepperEggs']+
+			"\\n"+"§6§k6§r§6无尽之蛋:§k6§r"+TAB+ALIGNRIGHT+GOLD+nbt['mInfinityEggs']+
+			"\\n"+"§6当前层级:"+TAB+ALIGNRIGHT+GOLD+nbt['mPieces']
+		}
+	</line>
+	<line displayname="§b熔炼并行数">
+		if (nbt['mID']==19037){
+			if (nbt['coilTier']==1){
+				return YELLOW+standards(nbt['maxProcessNormalMode'])+GOLD+'个'
+			}
+			if (nbt['coilTier']>1){return LPURPLE+"无限并行"}
+		}
+	</line>
+	<!--endregion-->
+
+	<!--region Nxer's 人造恒星-->
+	<line displayname="§6§k6§b稳定力场§6§k6">
+		var Gent=['粗制','原始','稳定','先进','卓越','异星','完美','太初','鸿蒙'];
+		if (nbt['tierStabilisationField']>=2 && nbt['mID']==19015){return GOLD+Gent[nbt['tierStabilisationField']-2]}
+	</line>
+	<line displayname="§6§k6§b压缩时空场§6§k6">
+		var Gent=['粗制','原始','稳定','先进','卓越','异星','完美','太初','鸿蒙'];
+		if (nbt['tierDimensionField']>=2 && nbt['mID']==19015){return GOLD+Gent[nbt['tierDimensionField']-2]}
+	</line>
+	<line displayname="§6§k6§b时间膨胀场§6§k6">
+		var Gent=['粗制','原始','稳定','先进','卓越','异星','完美','太初','鸿蒙'];
+		if (nbt['tierTimeField']>=2 && nbt['mID']==19015){return GOLD+Gent[nbt['tierTimeField']-2]}
+	</line>
+	<line displayname="§6§k6§b发电的倍率§6§k6">
+		if (nbt['outputMultiplier']>=0 && nbt['mID']==19015){return GOLD+GREEN+nbt['outputMultiplier'].toFixed(0)+GOLD}
+	</line>
+	<line displayname="§6§k6§b原料回收率§6§k6">
+		if (nbt['rewardContinuous']>=0 && nbt['mID']==19015){return GOLD+YELLOW+nbt['tierStabilisationField']*nbt['tierDimensionField']*nbt['tierTimeField']/10+ BLUE + "%"}
+	</line>
+	<line displayname="§6§k6§b连续运行奖励§6§k6">
+		if (nbt['rewardContinuous']>=0 && nbt['mID']==19015){return YELLOW+(nbt['rewardContinuous']+100)+ BLUE + "%"}
+	</line>
+	<line displayname="§6§k6§b人造恒星发电总额§6§k6">
+		var total = (nbt['currentOutputEU']*nbt['outputMultiplier']*(nbt['rewardContinuous']+100)/100).toFixed(0);
+		if (nbt['mActive']==1 && nbt['mID']==19015){return YELLOW+standards(total/128)+colorcir('MAX',3,1)+'\\n'+YELLOW+standards(total*16777216)+AQUA+' EU/T'}
+	</line>
+	<!--endregion-->
+
+	<!--region Nxer's戴森球-->
+	<line displayname="§d§k6§r§d接收能量存储§k6">
+		if (nbt['storageEU']>=0 && (nbt['mID']==19014)){return YELLOW+standards(nbt['storageEU'])+GOLD+" EU"}
+	</line>
+	<line displayname="§d§k666§r§d接收能量§k666">
+		if (nbt['usedPowerPoint']>=0 && (nbt['mID']==19014 && nbt['gravitationalLensTime']==0)){return YELLOW+standards(nbt['usedPowerPoint'])+GOLD+" EU/t"}
+		if (nbt['usedPowerPoint']>=0 && (nbt['mID']==19014 && nbt['gravitationalLensTime']!=0)){return YELLOW+standards(nbt['usedPowerPoint']*2)+GOLD+" EU/t"}
+	</line>
+	<!--endregion-->
+
+	<!--region 武德之眼_HappinessMaster-->
+	<line displayname="§6存量-水:">
+		if (nbt['mID']==19034 && nbt['mActive']==0){
+			return AQUA+standards(nbt['storedWater'])+YELLOW+" L"+
+			"\\n"+"§6存量-岩浆:"+TAB+ALIGNRIGHT+AQUA+standards(nbt['storedLava'])+YELLOW+" L"
+		}
+	</line>
+	<!--endregion-->
+	</tileentity>
+</oo>

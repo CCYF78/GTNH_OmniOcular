@@ -22,18 +22,65 @@
 	importPackage(Packages.gregtech.common.tileentities.machines.basic);
 
 	/* 常量表 */
-	var VTier=['§cULV','§2LV','§6MV','§eHV','§8EV','§9IV','§dLuV','§bZPM','§2§nUV','§4§nUHV','§5§nUEV','§1§l§nUIV','§c§l§nUMV','§4§l§nUXV','MAX'];
-	var EOHGENT = ['粗制','原始','稳定','先进','卓越','异星','完美','太初','鸿蒙'];
-	var EOHDBG = "";
+	var VTier=['§cULV','§2LV','§6MV','§eHV','§8EV','§9IV','§dLuV','§bZPM','§2§nUV','§4§nUHV','§5§nUEV','§1§l§nUIV','§c§l§nUMV','§4§l§nUXV','§f§l§nMAX','§f§l§n§oMAX+'];
+	var EOH_GRADE_NAMES = ['粗制','原始','稳定','先进','卓越','异星','完美','太初','鸿蒙'];
+	var blockTierFailureReason = "";
 	var FLUIDC = {
 		ST: ["240046","FFB703"], SP: ["3A1060","C77DFF"], ET: ["C62828","00838F"], IN: ["FFB3E6","A8E6FF"],
-		TE: ["2E7D32","BADF70"], TI: ["3A0B2E","FF8C42"], MG: ["616161","E0E0E0"],
-		SB: ["D81B60","FF5FA2"], MH: ["FF7043","26A69A"], MV: ["90A4AE","ECEFF1"], MW: ["C0706C","FF8A80"],
-		GR: ["808080","808080"], GE: ["808080","808080"], TA: ["69B7FF","69B7FF"], MO: ["B4B4DC","B4B4DC"],
-		WU: ["4A4A4A","4A4A4A"], WS: ["6464A0","6464A0"], YB: ["504046","504046"], NE: ["4F4340","9C8B86"],
-		TR: ["600000","600000"], HY: ["E85D04","FFC16B"], NN: ["FAFAFA","FAFAFA"],
-		TN: ["4A4A4A","4A4A4A"], UN: ["26504E","56A0C0"]
+		TE: ["2E7D32","BADF70"], TI: ["3A0B2E","FF8C42"], MG: ["616161","E0E0E0"], SB: ["D81B60","FF5FA2"],
+		MH: ["FF7043","26A69A"], MV: ["90A4AE","ECEFF1"], MW: ["C0706C","FF8A80"], GR: ["808080","808080"],
+		GE: ["808080","808080"], TA: ["69B7FF","69B7FF"], MO: ["B4B4DC","B4B4DC"], WU: ["4A4A4A","4A4A4A"],
+		WS: ["6464A0","6464A0"], YB: ["504046","504046"], NE: ["4F4340","9C8B86"], TR: ["600000","600000"],
+		HY: ["E85D04","FFC16B"], NN: ["FAFAFA","FAFAFA"], TN: ["4A4A4A","4A4A4A"], UN: ["26504E","56A0C0"],
+		SC: ["025B6F","024959"], HE: ["FFFF00","B3B300"], NEO: ["F0B41E","906C12"], KR: ["05C8DC","037884"],
+		XE: ["0569D2","033F7E"], SPC: ["6FD9E8","59AEBA"], NI: ["00A700","00A700"], ON: ["00799E","00799E"],
+		CO: ["135769","145A6B"], SCUV: ["E0D207","B3A806"], SCUHV: ["2681BD","1E6797"],
+		SCUEV: ["AE0808","8B0606"], SCUIV: ["E558B1","B7468E"], SCUMV: ["B526CD","911EA4"], QGP: ["E7E19B","FAEEAD"],
+		PM: ["9B2A2A","F79383"], CN: ["3E3E4E","A6A6C8"], BR: ["404040","A8A8A8"]
 	};
+	var FLUIDKEYS = [
+		["MH", ["磁流体约束", "constrained"]],
+		["TN", ["超时空金属"]],
+		["ST", ["时空", "spacetime"]],
+		["TE", ["镃"]],
+		["TI", ["时间", "temporal"]],
+		["MG", ["磁物质", "magmatter"]],
+		["SB", ["调律源金", "shirabon"]],
+		["MW", ["mk-vi"]],
+		["MV", ["mk-v"]],
+		["IN", ["无尽", "infinity"]],
+		["SP", ["空间", "space"]],
+		["ET", ["永恒", "eternity"]],
+		["UN", ["宇宙素"]],
+		["CN", ["宇宙中子", "neutronium"]],
+		["BR", ["基岩", "bedrock"]],
+		["NN", ["中子纳米", "熔融中子", "中子", "neutron"]],
+		["SC", ["超级冷却液", "super coolant"]],
+		["NI", ["液氮", "liquid nitrogen"]],
+		["ON", ["液氧", "liquid oxygen"]],
+		["CO", ["冷却液", "coolant"]],
+		["HE", ["氦", "helium"]],
+		["NEO", ["氖", "neon"]],
+		["KR", ["氪", "krypton"]],
+		["XE", ["氙", "xenon"]],
+		["GE", ["石墨烯"]],
+		["GR", ["石墨"]],
+		["WS", ["钨钢"]],
+		["WU", ["钨"]],
+		["TA", ["钽"]],
+		["MO", ["钼"]],
+		["YB", ["钇钡铜氧"]],
+		["NE", ["下界合金"]],
+		["TR", ["三钛"]],
+		["HY", ["海珀珍"]],
+		["QGP", ["夸克胶子", "quark"]],
+		["PM", ["无损声子", "phonon"]]
+	];
+	var QLENS = [
+		['合成玉','CD2626','AE2020'],['琥珀','FF8000','CC6600'],['风之魔晶','FFFF7E','CCCC65'],
+		['绿宝石','50FF50','40CC40'],['魔力钻石','5CF6F0','37A09E'],['蓝黄玉','0000FF','0000CC'],
+		['紫水晶','D232D2','A828A8'],['氟铁电气石','3A3A3A','202020'],['双锂','FFFAFA','CCC8C8']
+	];
 	var ARCE = [
 		['石墨',200,1,4,2,4,1,0],
 		['钽',500,1.2,2,4,4,1.2,3],
@@ -50,9 +97,8 @@
 		['超时空金属纳米蜂群',3500,7.5,512,4,4,1.5,0],
 		['宇宙素纳米蜂群',5000,10,1024,8,4,1,0]
 	];
-
 	/* 函数 */
-	function isBetteryBuffer(mID){
+	function isBatteryBuffer(mID){
 		return Packages.gregtech.api.GregTechAPI.METATILEENTITIES[mID] instanceof Packages.gregtech.api.metatileentity.implementations.MTEBasicBatteryBuffer
 	}
 	function isCharger(mID){
@@ -76,12 +122,14 @@
 	function standards(num) {
 		var prod = '', count = 0;
 		num = (Math.round(num) || 0).toString();
+		var neg = num.charAt(0) == '-';
+		if (neg) { num = num.substring(1); }
 		for (var i = num.length - 1; i >= 0; i--) {
 			count++;
 			prod = num.charAt(i) + prod;
 			if (!(count % 3) && i != 0) { prod = ',' + prod; }
 		}
-		return prod;
+		return (neg ? '-' : '') + prod;
 	}
 	function colorcir(col,col2,col3){
 		var stre = '',
@@ -111,12 +159,12 @@
 		}
 		return stre;
 	}
-	function hex2(v) {
+	function toHexByte(v) {
 		var t = Math.round(v * 255).toString(16);
 		if (t.length < 2) { t = "0" + t; }
 		return t;
 	}
-	function rgbCode(h) {
+	function hueToColorCode(h) {
 		h = ((h % 360) + 360) % 360;
 		var hp = h / 60;
 		var x = 1 - Math.abs(hp % 2 - 1);
@@ -127,7 +175,7 @@
 		else if (hp < 4) { g = x; b = 1; }
 		else if (hp < 5) { r = x; b = 1; }
 		else { r = 1; b = x; }
-		var s = hex2(r) + hex2(g) + hex2(b);
+		var s = toHexByte(r) + toHexByte(g) + toHexByte(b);
 		var o = "§x";
 		for (var i = 0; i < 6; i++) { o = o + "§" + s.charAt(i); }
 		return o;
@@ -143,9 +191,9 @@
 		var out = "";
 		for (var i = 0; i < n; i++) {
 			if (i == n - 1) {
-				out = out + rgbCode(h0 + span) + s.charAt(i);
+				out = out + hueToColorCode(h0 + span) + s.charAt(i);
 			} else {
-				out = out + "§g" + rgbCode(h0 + step * i) + rgbCode(h0 + step * (i + 1)) + s.charAt(i);
+				out = out + "§g" + hueToColorCode(h0 + step * i) + hueToColorCode(h0 + step * (i + 1)) + s.charAt(i);
 			}
 		}
 		return out + "§r";
@@ -194,7 +242,7 @@
 		if (inK) { out = out + reset; }
 		return out;
 	}
-	function GetVtier(valuev){
+	function voltageTierName(valuev){
 		if (valuev >= 2147483640) return colorcir('MAX',3,1);
 		if (valuev < 8) return VTier[0];
 		for (var vi = 0; vi < 14; vi++) {
@@ -204,11 +252,19 @@
 		}
 		return VTier[13];
 	}
+	function voltTier(valuev) {
+		if (valuev >= 2147483640) {
+			var pn = Math.floor(Math.log(valuev / 2147483640) / Math.log(4));
+			if (pn <= 0) return VTier[14];
+			return VTier[14] + '+' + pn;
+		}
+		return voltageTierName(valuev);
+	}
 	function infoRaw(prefix) {
 		if (nbt['ooInfo'] == undefined) return null;
-		for (var oi = 0; oi < nbt['ooInfo'].length; oi++) {
-			var oraw = nbt['ooInfo'][oi];
-			if (oraw != undefined && oraw.indexOf(prefix) == 0) return oraw;
+		for (var idx = 0; idx < nbt['ooInfo'].length; idx++) {
+			var row = nbt['ooInfo'][idx];
+			if (row != undefined && row.indexOf(prefix) == 0) return row;
 		}
 		return null;
 	}
@@ -218,17 +274,17 @@
 		return nbt['ooInfoDecodable'] ? Java.type('gregtech.api.interfaces.tileentity.IGregTechDeviceInformation').decode(oraw2) : oraw2;
 	}
 	function infoNum(prefix) {
-		var otext = infoText(prefix);
-		if (otext == null) return null;
-		var om = otext.replace(/§./g, '').match(/[\\d,]+/g);
-		return (om == null) ? null : om[0].replace(/,/g, '');
+		var text = infoText(prefix);
+		if (text == null) return null;
+		var nums = text.replace(/§./g, '').match(/[\\d,]+/g);
+		return (nums == null) ? null : nums[0].replace(/,/g, '');
 	}
-	function lnrPower() {
+	function laserOutputPower() {
 		var lgp = infoText('gg.scanner.info.generator.generates');
 		var lgn = (lgp == null) ? null : ("" + lgp).replace(/§./g, '').replace(/,/g, '').match(/[0-9]+/g);
 		return (lgn == null) ? 0 : parseInt(lgn[lgn.length - 1], 10);
 	}
-	function subspaceF() {
+	function subspaceFluidName() {
 		if (nbt['mID'] == 15518) return (nbt['subspaceFluid'] == undefined) ? null : ("" + nbt['subspaceFluid']);
 		if (nbt['mID'] != 12731) return null;
 		var sf = infoRaw('BW.infoData.mega_vacuum_freezer.subspace_cooling.active');
@@ -236,7 +292,7 @@
 		var sa = ("" + sf).split("\\\\\\\\");
 		return (sa.length > 1) ? sa[sa.length - 1] : sa[0];
 	}
-	function subspaceB(name) {
+	function subspaceLevel(name) {
 		var sb = ("" + name).toLowerCase(), sk = "";
 		if (sb.indexOf('时空') >= 0 || sb.indexOf('spacetime') >= 0) sk = "ST";
 		else if (sb.indexOf('无尽') >= 0 || sb.indexOf('infinity') >= 0) sk = "IN";
@@ -253,7 +309,7 @@
 		}
 		return 0;
 	}
-	function grad(a, b) {
+	function gradTwo(a, b) {
 		var g = "§g§x", i;
 		for (i = 0; i < 6; i++) g += "§" + a.charAt(i);
 		g += "§x";
@@ -261,35 +317,26 @@
 		return g;
 	}
 	function fluidGrad(name) {
-		var sg = ("" + name).toLowerCase(), sk = "";
-		if (sg.indexOf('磁流体约束') >= 0 || sg.indexOf('constrained') >= 0) sk = "MH";
-		else if (sg.indexOf('超时空金属') >= 0) sk = "TN";
-		else if (sg.indexOf('时空') >= 0 || sg.indexOf('spacetime') >= 0) sk = "ST";
-		else if (sg.indexOf('镃') >= 0) sk = "TE";
-		else if (sg.indexOf('时间') >= 0 || sg.indexOf('temporal') >= 0) sk = "TI";
-		else if (sg.indexOf('磁物质') >= 0 || sg.indexOf('magmatter') >= 0) sk = "MG";
-		else if (sg.indexOf('调律源金') >= 0 || sg.indexOf('shirabon') >= 0) sk = "SB";
-		else if (sg.indexOf('mk-vi') >= 0) sk = "MW";
-		else if (sg.indexOf('mk-v') >= 0) sk = "MV";
-		else if (sg.indexOf('无尽') >= 0 || sg.indexOf('infinity') >= 0) sk = "IN";
-		else if (sg.indexOf('空间') >= 0 || sg.indexOf('space') >= 0) sk = "SP";
-		else if (sg.indexOf('永恒') >= 0 || sg.indexOf('eternity') >= 0) sk = "ET";
-		else if (sg.indexOf('宇宙素') >= 0) sk = "UN";
-		else if (sg.indexOf('中子纳米') >= 0) sk = "NN";
-		else if (sg.indexOf('石墨烯') >= 0) sk = "GE";
-		else if (sg.indexOf('石墨') >= 0) sk = "GR";
-		else if (sg.indexOf('钨钢') >= 0) sk = "WS";
-		else if (sg.indexOf('钨') >= 0) sk = "WU";
-		else if (sg.indexOf('钽') >= 0) sk = "TA";
-		else if (sg.indexOf('钼') >= 0) sk = "MO";
-		else if (sg.indexOf('钇钡铜氧') >= 0) sk = "YB";
-		else if (sg.indexOf('下界合金') >= 0) sk = "NE";
-		else if (sg.indexOf('三钛') >= 0) sk = "TR";
-		else if (sg.indexOf('海珀珍') >= 0) sk = "HY";
-		var sp = FLUIDC[sk];
-		return (sp == undefined) ? "" : grad(sp[0], sp[1]);
+		var sg = ("" + name).toLowerCase();
+		if (sg.indexOf('超导粗胚') >= 0) {
+			var stopKeys = ['umv','uiv','uev','uhv','uv'], stopTones = ['SCUMV','SCUIV','SCUEV','SCUHV','SCUV'];
+			for (var i = 0; i < stopKeys.length; i++) {
+				if (sg.indexOf(stopKeys[i]) >= 0) return gradTwo(FLUIDC[stopTones[i]][0], FLUIDC[stopTones[i]][1]);
+			}
+			return gradTwo(FLUIDC.SPC[0], FLUIDC.SPC[1]);
+		}
+		for (var k = 0; k < FLUIDKEYS.length; k++) {
+			var keywords = FLUIDKEYS[k][1];
+			for (var j = 0; j < keywords.length; j++) {
+				if (sg.indexOf(keywords[j]) >= 0) {
+					var sp = FLUIDC[FLUIDKEYS[k][0]];
+					return (sp == undefined) ? "" : gradTwo(sp[0], sp[1]);
+				}
+			}
+		}
+		return "";
 	}
-	function gradN(stops, text) {
+	function gradMulti(stops, text) {
 		var n = text.length, out = "";
 		for (var i = 0; i < n; i++) {
 			var t = (n <= 1) ? 0 : (i / (n - 1)), k = 0;
@@ -310,11 +357,82 @@
 	}
 	function fluidText(name) {
 		var sn = "" + name;
-		if (sn.indexOf('磁流体约束') >= 0 || sn.indexOf('constrained') >= 0) return gradN(
+		if (sn.indexOf('磁流体约束') >= 0 || sn.indexOf('constrained') >= 0) return gradMulti(
 			[[0,"26A69A"],[0.1,"FF7043"],[0.28,"FFA726"],[0.42,"FFE082"],[0.56,"FFA726"],[0.72,"FF7043"],[0.88,"E64A19"],[1,"26A69A"]], sn);
-		if (sn.indexOf('宇宙素') >= 0) return gradN(
+		if (sn.indexOf('宇宙素') >= 0) return gradMulti(
 			[[0,"3A6E68"],[0.33,"58B8A0"],[0.66,"56A0C0"],[1,"3A6E68"]], sn);
+		if (sn.indexOf('彩色玻璃') >= 0 || sn.indexOf('chromatic') >= 0) return gradMulti(
+			[[0,"FF5252"],[0.14,"FF9800"],[0.28,"FFEB3B"],[0.43,"4CAF50"],[0.57,"00BCD4"],[0.71,"3F51B5"],[0.86,"9C27B0"],[1,"FF5252"]], sn);
+		if (sn.indexOf('寰宇焊料') >= 0 || sn.indexOf('boundless cosmic') >= 0) return gradMulti(
+			[[0,"3A3A42"],[0.12,"3A3A42"],[0.16,"E0E0F0"],[0.2,"3A3A42"],[0.42,"3A3A42"],[0.46,"D0D0E0"],[0.5,"3A3A42"],[0.7,"3A3A42"],[0.74,"E8E8F8"],[0.8,"3A3A42"],[1,"3A3A42"]], sn);
+		if (sn.indexOf('维度偏移') >= 0 || sn.indexOf('dimensionally shifted') >= 0) return gradMulti(
+			[[0,"4D0773"],[0.12,"4D0773"],[0.16,"D9A0FF"],[0.2,"4D0773"],[0.42,"4D0773"],[0.46,"C77DFF"],[0.5,"4D0773"],[0.7,"4D0773"],[0.74,"E8C0FF"],[0.8,"4D0773"],[1,"4D0773"]], sn);
 		return fluidGrad(sn) + sn;
+	}
+	function fuelName(t) {
+		if (t == 0) return gradTwo('B8B8C8', '5E5E70') + '超维度残留';
+		if (t == 1) return gradMulti([[0,"FF7043"],[0.23,"FFA726"],[0.41,"FFE082"],[0.59,"FFA726"],[0.8,"FF7043"],[1,"E64A19"]], '浓缩原始恒星等离子体混合物');
+		if (t == 2) return gradMulti([[0,"26A69A"],[0.1,"FF7043"],[0.28,"FFA726"],[0.42,"FFE082"],[0.56,"FFA726"],[0.72,"FF7043"],[0.88,"E64A19"],[1,"26A69A"]], '磁流体约束恒星物质');
+		return null;
+	}
+	function forgeMilestone(level, percent, kind) {
+		function bar(frac) {
+			if (frac < 0) frac = 0;
+			if (frac > 1) frac = 1;
+			return YELLOW + (frac * 100).toFixed(1) + BLUE + '%';
+		}
+		function amount(v) {
+			return (v >= 1000000) ? sci_format(v) : YELLOW + standards(v);
+		}
+		if (level == undefined) return null;
+		var nl = String.fromCharCode(10);
+		var head = YELLOW + level + AQUA + ' 级';
+		if (kind == 3) return head;
+		if (nbt['inversion']) {
+			return (percent == undefined) ? head : head + nl + TAB + ALIGNRIGHT + bar(percent);
+		}
+		var total = (kind == 0) ? formatBytes3("" + nbt['totalPowerConsumed'])
+			: ((kind == 1) ? nbt['totalRecipesProcessed'] : nbt['totalFuelConsumed']);
+		if (total == undefined) return null;
+		var base = (kind == 0) ? 1e15 : ((kind == 1) ? 1e7 : 1e4);
+		var rate = (kind == 0) ? 9 : ((kind == 1) ? 4 : 3);
+		var curLevel = 0, curFrac = 0;
+		if (total > 0) {
+			var raw = Math.log(total / base) / Math.log(rate) + 1;
+			if (raw > 0) {
+				curLevel = Math.floor(raw);
+				curFrac = raw - curLevel;
+			} else {
+				curFrac = total / base;
+			}
+		}
+		if (curLevel >= 7) return head + nl + bar(curFrac);
+		return head + nl + amount(total) + RED + ' / ' + amount(base * Math.pow(rate, curLevel)) + TAB + ALIGNRIGHT + bar(curFrac);
+	}
+	function modValue(key, keyword) {
+		var line = infoRaw(key);
+		if (line == null && keyword != null && nbt['ooInfo'] != undefined) {
+			var words = ("" + keyword).split("|");
+			for (var i = 0; i < nbt['ooInfo'].length; i++) {
+				var row = nbt['ooInfo'][i];
+				if (row == undefined) continue;
+				for (var j = 0; j < words.length; j++) {
+					if (words[j] != "" && row.indexOf(words[j]) >= 0) { line = row; break }
+				}
+				if (line != null) break;
+			}
+		}
+		if (line == null) return null;
+		var parts = ("" + line).split("\\\\\\\\");
+		if (parts.length > 1) {
+			var direct = parseFloat(("" + parts[parts.length - 1]).replace(/§./g, '').replace(/,/g, ''));
+			if (!isNaN(direct)) return direct;
+		}
+		var text = nbt['ooInfoDecodable'] ? Java.type('gregtech.api.interfaces.tileentity.IGregTechDeviceInformation').decode(line) : line;
+		var found = ("" + text).replace(/§./g, '').match(/[0-9][0-9,]*[.]?[0-9]*(?:[eE][+-]?[0-9]+)?/);
+		if (found == null) return null;
+		var value = parseFloat(found[0].replace(/,/g, ''));
+		return isNaN(value) ? null : value;
 	}
 	function forgeNum(key) {
 		var fr = infoRaw(key);
@@ -330,68 +448,102 @@
 		if (isNaN(ai) || ai < 0 || ai >= ARCE.length) return null;
 		return ARCE[ai];
 	}
-	function eohGrade(prefix) {
-		var ogr = infoRaw(prefix);
-		if (ogr == null) return -1;
-		var ogp = ("" + ogr).split("\\\\\\\\");
-		if (ogp.length > 2) {
-			var oga = parseInt(ogp[ogp.length - 1].replace(/§./g, ""), 10);
-			if (!isNaN(oga)) return oga;
+	function turbineRotor() {
+		var inv = nbt['Inventory'];
+		if (inv != undefined) {
+			for (var ri = 0; ri < inv.length; ri++) {
+				if (inv[ri] != undefined && inv[ri]['IntSlot'] == 1) return inv[ri];
+			}
 		}
-		var ogt = infoText(prefix);
-		var ogn = (ogt == null) ? null : ogt.replace(/§./g, "").match(/[0-9]+/g);
-		return (ogn == null) ? -1 : parseInt(ogn[ogn.length - 1], 10);
+		var th = nbt['turbineHolder'];
+		if (th != undefined && th['Items'] != undefined) {
+			for (var ti = 0; ti < th['Items'].length; ti++) {
+				if (th['Items'][ti] != undefined && th['Items'][ti]['id'] != undefined) return th['Items'][ti];
+			}
+		}
+		return null;
+	}
+	function maintenancePenalty() {
+		if (nbt['mWrench'] == 0 || nbt['mScrewdriver'] == 0 || nbt['mSoftHammer'] == 0
+			|| nbt['mHardHammer'] == 0 || nbt['mSolderingTool'] == 0 || nbt['mCrowbar'] == 0) return 1.1;
+		return 1;
+	}
+	function hasRubberSingularity() {
+		var lv = nbt['Inventory'];
+		if (lv == undefined) return false;
+		for (var li = 0; li < lv.length; li++) {
+			if (lv[li] == undefined || lv[li]['IntSlot'] != 1) continue;
+			if (lv[li]['Damage'] == 5) return true;
+			try {
+				var nm = "" + name(lv[li]);
+				if (nm.indexOf('橡胶') >= 0 || nm.toLowerCase().indexOf('rubber') >= 0) return true;
+			} catch (le) {}
+			return false;
+		}
+		return false;
+	}
+	function eohGrade(prefix) {
+		var rawLine = infoRaw(prefix);
+		if (rawLine == null) return -1;
+		var parts = ("" + rawLine).split("\\\\\\\\");
+		if (parts.length > 2) {
+			var parsedGrade = parseInt(parts[parts.length - 1].replace(/§./g, ""), 10);
+			if (!isNaN(parsedGrade)) return parsedGrade;
+		}
+		var gradeText = infoText(prefix);
+		var gradeNums = (gradeText == null) ? null : gradeText.replace(/§./g, "").match(/[0-9]+/g);
+		return (gradeNums == null) ? -1 : parseInt(gradeNums[gradeNums.length - 1], 10);
 	}
 	function eohGradeName(gv) {
 		if (gv <= 0) return null;
-		return WHITE + (gv == 9 ? BOLD : "") + EOHGENT[gv - 1];
+		return WHITE + (gv == 9 ? BOLD : "") + EOH_GRADE_NAMES[gv - 1];
 	}
 	function eohBlockTier() {
-		EOHDBG = "无方块";
-		if (nbt['Inventory'] == undefined || nbt['Inventory']['0'] == undefined) {EOHDBG = "无物品"; return -1}
-		var obId = nbt['Inventory']['0']['id'];
-		var obBlk = null;
+		blockTierFailureReason = "无方块";
+		if (nbt['Inventory'] == undefined || nbt['Inventory']['0'] == undefined) {blockTierFailureReason = "无物品"; return -1}
+		var itemId = nbt['Inventory']['0']['id'];
+		var rocketBlock = null;
 		try {
-			obBlk = Java.type('net.minecraft.block.Block').getBlockFromItem(Java.type('net.minecraft.item.Item').getItemById(obId))
-		} catch (oe1) {
+			rocketBlock = Java.type('net.minecraft.block.Block').getBlockFromItem(Java.type('net.minecraft.item.Item').getItemById(itemId))
+		} catch (err1) {
 			try {
-				obBlk = Java.type('net.minecraft.block.Block').func_149634_a(Java.type('net.minecraft.item.Item').func_150899_d(obId))
-			} catch (oe2) {
-				EOHDBG = ("" + oe2).substring(0, 60);
+				rocketBlock = Java.type('net.minecraft.block.Block').func_149634_a(Java.type('net.minecraft.item.Item').func_150899_d(itemId))
+			} catch (err2) {
+				blockTierFailureReason = ("" + err2).substring(0, 60);
 				return -1;
 			}
 		}
-		if (obBlk == null) return -1;
+		if (rocketBlock == null) return -1;
 		try {
-			EOHDBG = "" + obBlk.getClass().getName();
-			return obBlk.getDimensionRocketTier();
-		} catch (oe3) {
+			blockTierFailureReason = "" + rocketBlock.getClass().getName();
+			return rocketBlock.getDimensionRocketTier();
+		} catch (err3) {
 			return -1;
 		}
 	}
-	function capCounts() {
-		var ocr = { UHV: 0, UEV: 0, UIV: 0, UMV: 0 };
-		if (nbt['ooInfo'] == undefined) return ocr;
-		for (var oi2 = 0; oi2 < nbt['ooInfo'].length; oi2++) {
-			var oraw3 = nbt['ooInfo'][oi2];
-			if (oraw3 == undefined || oraw3.indexOf('kekztech.infodata.lapotronic_super_capacitor.capacitors') != 0) continue;
-			var otxt = nbt['ooInfoDecodable'] ? Java.type('gregtech.api.interfaces.tileentity.IGregTechDeviceInformation').decode(oraw3) : oraw3;
+	function capacitorCounts() {
+		var tierCounts = { UHV: 0, UEV: 0, UIV: 0, UMV: 0 };
+		if (nbt['ooInfo'] == undefined) return tierCounts;
+		for (var idx = 0; idx < nbt['ooInfo'].length; idx++) {
+			var row = nbt['ooInfo'][idx];
+			if (row == undefined || row.indexOf('kekztech.infodata.lapotronic_super_capacitor.capacitors') != 0) continue;
+			var otxt = nbt['ooInfoDecodable'] ? Java.type('gregtech.api.interfaces.tileentity.IGregTechDeviceInformation').decode(row) : row;
 			otxt = otxt.replace(/§./g, '');
-			var otier = otxt.match(/UHV|UEV|UIV|UMV/);
-			var onum = otxt.match(/[\\d,]+/g);
-			if (otier != null && onum != null) ocr[otier[0]] = parseInt(onum[onum.length - 1].replace(/,/g, ''));
+			var tierName = otxt.match(/UHV|UEV|UIV|UMV/);
+			var nums = otxt.match(/[\\d,]+/g);
+			if (tierName != null && nums != null) tierCounts[tierName[0]] = parseInt(nums[nums.length - 1].replace(/,/g, ''));
 		}
-		return ocr;
+		return tierCounts;
 	}
-	function tierVoltage(vv) {
+	function voltageForEu(vv) {
 		if (vv > 536870915) return 536870912;
-		for (var oi3 = 0; oi3 < 14; oi3++) {
-			var otie = 8 * Math.pow(4, oi3);
-			if (otie <= vv && vv < 8 * Math.pow(4, oi3 + 1)) return otie;
+		for (var idx = 0; idx < 14; idx++) {
+			var tierVolt = 8 * Math.pow(4, idx);
+			if (tierVolt <= vv && vv < 8 * Math.pow(4, idx + 1)) return tierVolt;
 		}
 		return 8;
 	}
-	function fmtAmps(a) {
+	function formatAmps(a) {
 		if (a < 10) {
 			var s = a.toFixed(5);
 			while (s.length > 0 && s.charAt(s.length - 1) === "0") s = s.substring(0, s.length - 1);
@@ -407,18 +559,18 @@
 		var isRainbow = (pv >= 2147483640);
 		var isMaxTier = (pv >= 21474836);
 		var valStr = (pv < 1e12) ? standards(pv) : sci_format("" + pv);
-		var normalV = tierVoltage(pv);
-		var normalTier = GetVtier(pv);
-		var normalLine = TAB + ALIGNRIGHT + YELLOW + fmtAmps(pv / normalV) + GOLD + " A " + normalTier;
+		var normalV = voltageForEu(pv);
+		var normalTier = voltageTierName(pv);
+		var normalLine = TAB + ALIGNRIGHT + YELLOW + formatAmps(pv / normalV) + GOLD + " A " + normalTier;
 		var maxA = pv / 2147483640;
 		var mpStr = "";
 		/*
-		var mpN = 0;
-		var mpA = maxA;
-		while (mpA >= 4 && mpN < 33) { mpA = mpA / 4; mpN++; }
-		mpStr = (mpN > 0) ? (AQUA + " ( " + YELLOW + fmtAmps(mpA) + GOLD + " A " + colorcir('MAX+' + mpN,3,1) + AQUA + " )") : "";
+		var exponent = 0;
+		var reducedAmps = maxA;
+		while (reducedAmps >= 4 && exponent < 33) { reducedAmps = reducedAmps / 4; exponent++; }
+		mpStr = (exponent > 0) ? (AQUA + " ( " + YELLOW + formatAmps(reducedAmps) + GOLD + " A " + colorcir('MAX+' + exponent,3,1) + AQUA + " )") : "";
 		*/
-		var maxLine = "§d§k6§r§dMAX-Tier§k6" + TAB + ALIGNRIGHT + YELLOW + fmtAmps(maxA) + GOLD + " A " + (isRainbow ? colorcir('MAX',3,1) : colorcir('MAX',3)) + mpStr;
+		var maxLine = "§d§k6§r§dMAX-rocketTier§k6" + TAB + ALIGNRIGHT + YELLOW + formatAmps(maxA) + GOLD + " A " + (isRainbow ? colorcir('MAX',3,1) : colorcir('MAX',3)) + mpStr;
 		if (!isMaxTier) return YELLOW + valStr + GOLD + " EU/t" + "\\n" + normalLine;
 		if (isRainbow) return YELLOW + valStr + GOLD + " EU/t" + "\\n" + maxLine;
 		return YELLOW + valStr + GOLD + " EU/t" + "\\n" + normalLine + "\\n" + maxLine;
@@ -459,39 +611,81 @@
 			return negative ? result="-"+result : result;
 		}
 	}
-	function Arrayofbl(mID){
-		var Arrays = [865,866,996,1005,1131,1151,1152,1153,1171,2105,13101,13102,31026,31073,31074,31076,32016,19026];
+	function isGeneratorMachine(mID){
+		var Arrays = [865,866,996,1131,1151,1152,1153,1171,2105,13101,13102,31026,31073,31074,31076,32016,19026,
+			15519,15520,15521,15522,15523,15524,15525,15526,15527,15528,
+			15533,15534,15535,15537,32028,14001,12732,12733,12791,31088];
 		for (i=0;i<Arrays.length;i++){
 			if (mID==Arrays[i]){return false}
 			if (i==Arrays.length-1){return true}
 		}
 	}
-	function Caceoh(){
-		var Itename = name(nbt['Inventory']['0']);
-		var Tier = 0;
-		if (Itename[0]!='T'){Tier+=1;}
-		if (Itename[0]=='T'){
-		if (parseInt(Itename[2])==0){Tier+=10;}
-			else Tier+=parseInt(Itename[1])+1;
+	function eohCacheKey(){
+		var itemName = name(nbt['Inventory']['0']);
+		var rocketTier = 0;
+		if (itemName[0]!='T'){rocketTier+=1;}
+		if (itemName[0]=='T'){
+		if (parseInt(itemName[2])==0){rocketTier+=10;}
+			else rocketTier+=parseInt(itemName[1])+1;
 		}
-		return Tier
+		return rocketTier
 	}
-	function Percent(cent){
-		centi = Math.max(0, Math.min(100, Math.round(cent)));
+	function Percent(valuePct){
+		clampedPct = Math.max(0, Math.min(100, Math.round(valuePct)));
 		centiOutput = "";
-		if ((100/3)>centi){
-			centiOutput = RED + centi + BLUE + "%";
-		}else if((100/1.5)>centi){
-			centiOutput = YELLOW + centi + BLUE + "%";
+		if ((100/3)>clampedPct){
+			centiOutput = RED + clampedPct + BLUE + "%";
+		}else if((100/1.5)>clampedPct){
+			centiOutput = YELLOW + clampedPct + BLUE + "%";
 		}else{
-			centiOutput = GREEN + centi + BLUE + "%";
+			centiOutput = GREEN + clampedPct + BLUE + "%";
 		}
 		return centiOutput
+	}
+	function infoRawAfter(prefix, afterPrefix) {
+		if (nbt['ooInfo'] == undefined) return null;
+		var startIndex = 0;
+		if (afterPrefix != null) {
+			startIndex = -1;
+			for (var markIndex = 0; markIndex < nbt['ooInfo'].length; markIndex++) {
+				if (("" + nbt['ooInfo'][markIndex]).indexOf(afterPrefix) == 0) { startIndex = markIndex; break }
+			}
+			if (startIndex < 0) return null;
+		}
+		for (var scanIndex = startIndex; scanIndex < nbt['ooInfo'].length; scanIndex++) {
+			if (("" + nbt['ooInfo'][scanIndex]).indexOf(prefix) == 0) return nbt['ooInfo'][scanIndex];
+		}
+		return null;
+	}
+	function tcMaskBounds() {
+		if (tcMaskBounds.cache != null) return tcMaskBounds.cache;
+		var lanthanidesMaps = Java.type('gtnhlanth.api.recipe.LanthanidesRecipeMaps');
+		var recipeIterator = lanthanidesMaps.targetChamberRecipes.getAllRecipes().iterator();
+		var maskTable = [];
+		while (recipeIterator.hasNext()) {
+			var recipeMetadata = recipeIterator.next().getMetadata(lanthanidesMaps.TARGET_CHAMBER_METADATA);
+			if (recipeMetadata == null || recipeMetadata.focusItem == null) continue;
+			maskTable.push([recipeMetadata.minEnergy, recipeMetadata.maxEnergy, recipeMetadata.minFocus, String(recipeMetadata.focusItem).split('@')[0].replace('1x', '').replace('item.photomask.', '').toUpperCase()]);
+		}
+		tcMaskBounds.cache = maskTable;
+		return tcMaskBounds.cache;
+	}
+	function beamParticleText(rawLine) {
+		if (rawLine == null) return "";
+		var segments = ("" + rawLine).split("\\\\\\\\");
+		for (var index = 1; index < segments.length; index++) {
+			var keyPosition = ("" + segments[index]).indexOf('particle.');
+			if (keyPosition >= 0) {
+				return translate(segments[index].substring(keyPosition))
+					+ ((segments.length > 2) ? ' ' + segments[segments.length - 1] : "");
+			}
+		}
+		return "";
 	}
 
 </init>
 <tileentity id="BaseMetaTileEntity">
-	<!-- 起始通用词条 -->
+	<!--region 起始通用词条-->
 	<!--
 	<line displayname="§b机器加工">
 		if(nbt['mWorks']==0 && nbt['mActive']==1){return GREEN+'我不要上班啊！！'}
@@ -509,10 +703,6 @@
 		if(nbt['mWorks']==0 && nbt['mActive']==0){return rainbow("倪哥正在快乐摸鱼", 0, 270, 1)}
 		if(nbt['mWorks']==1 && nbt['mActive']==1){return rainbow("激爽下班")}
 		if(nbt['mWorks']==1){return rainbow("农具已经被正确安放", 0, 270, 1)}
-	</line>
-	<line displayname="§b流体模式">
-		if(nbt['mFluidMode']==1){return GOLD+'输出金液'}
-		if(nbt['mFluidMode']==0){return WHITE+'输出面粉'}
 	</line>
 	<line displayname="§b总线隔离">
 		if(nbt['inputSeparation']==1 && nbt['mID']!=13106){return GREEN+'开启'}
@@ -536,20 +726,1141 @@
 	</line>
 	<line displayname="§6污染减免">
 		if(nbt['ooInfoMap']!=undefined && nbt['ooInfoMap']['pollution']!=undefined){
-		var p = parseFloat(nbt['ooInfoMap']['pollution']) * 100;
-		var cut = 100 - p;
-		if(cut > 0){
-		var col = cut < (100/3) ? RED : (cut < (100/1.5) ? YELLOW : GREEN);
-		return col + cut.toFixed(0) + BLUE + "%";
-		}
+			var pollutionPct = parseFloat(nbt['ooInfoMap']['pollution']) * 100;
+			var reduction = 100 - pollutionPct;
+			if(reduction > 0){
+				var tone = reduction < (100/3) ? RED : (reduction < (100/1.5) ? YELLOW : GREEN);
+				return tone + reduction.toFixed(0) + BLUE + "%";
+			}
 		}
 	</line>
 	<line displayname="§b喷涂颜色">
-		var hatchcolor = ['黑色','红色','绿色','棕色','蓝色','紫色','青色','淡灰','灰色','粉色','黄绿','黄色','淡蓝','品红','橙色','白色'];
-		if(nbt['mColor']>0){return YELLOW+hatchcolor[nbt['mColor']-1]}
+		var hatchcolor = [DGRAY+'黑色',RED+'红色',DGREEN+'绿色',DRED+'棕色',DBLUE+'蓝色',DPURPLE+'紫色',DAQUA+'青色',GRAY+'淡灰',DGRAY+'灰色',LPURPLE+'粉色',GREEN+'黄绿',YELLOW+'黄色',AQUA+'淡蓝',LPURPLE+'品红',GOLD+'橙色',WHITE+'白色'];
+		if(nbt['mColor']>0){return hatchcolor[nbt['mColor']-1]}
+	</line>
+	<!--endregion-->
+
+	<!--region BEC-->
+	<!--凝聚态存储场 15755-->
+	<line displayname="§6凝聚态容量">
+		if(nbt['mID']==15755){
+			var condensateTotal = 0;
+			if(nbt['condensate']!=undefined){
+				var capacityKeys = Object.keys(nbt['condensate']);
+				for(var i=0;i<capacityKeys.length;i++){
+					if(capacityKeys[i]=='hashCode') continue;
+					condensateTotal += nbt['condensate'][capacityKeys[i]];
+				}
+			}
+			var condensateCapacity = (nbt['ooInfoMap']!=undefined && nbt['ooInfoMap']['energyUsage']!=undefined) ? parseFloat(nbt['ooInfoMap']['energyUsage']) : 0;
+			return sci_format(condensateTotal) + RED + ' / ' + sci_format(condensateCapacity) + YELLOW + ' L'
+		}
+	</line>
+	<line displayname="§6容量已使用">
+		if(nbt['mID']==15755){
+			var usedTotal = 0;
+			if(nbt['condensate']!=undefined){
+				var usedKeys = Object.keys(nbt['condensate']);
+				for(var i=0;i<usedKeys.length;i++){
+					if(usedKeys[i]=='hashCode') continue;
+					usedTotal += nbt['condensate'][usedKeys[i]];
+				}
+			}
+			var usedCapacity = (nbt['ooInfoMap']!=undefined && nbt['ooInfoMap']['energyUsage']!=undefined) ? parseFloat(nbt['ooInfoMap']['energyUsage']) : 0;
+			if(usedCapacity>0){
+				var usedPct = usedTotal/usedCapacity*100;
+				return (usedPct>=66 ? RED : (usedPct>=33 ? YELLOW : GREEN)) + usedPct.toFixed(1) + BLUE + '%'
+			}
+		}
+	</line>
+	<line displayname="§6凝聚态缓存">
+		if(nbt['mID']==15755 && nbt['condensate']!=undefined){
+			var cacheKeys = Object.keys(nbt['condensate']);
+			var cacheListed = 0;
+			var cacheText = '';
+			for(var i=0;i<cacheKeys.length;i++){
+				var cacheAmount = nbt['condensate'][cacheKeys[i]];
+				var cacheFluid = fluidName(cacheKeys[i]);
+				if(cacheAmount>0 && cacheFluid!='__ERROR__'){
+					cacheListed++;
+					cacheText += (cacheListed>1 ? '\\n' : '') + fluidText(cacheFluid) + TAB + ALIGNRIGHT + AQUA + standards(cacheAmount) + YELLOW + ' L';
+				}
+			}
+			if(cacheListed>0){
+				return GREEN + cacheListed + GOLD + ' 种' + ALIGNRIGHT + '\\n' + cacheText
+			}
+		}
 	</line>
 
-	<!-- 净水线 -->
+	<!--麦克斯韦门 15760-->
+	<line displayname="§6过滤类型">
+		if(nbt['mID']==15760){
+			var listedFilters = [];
+			var listedFilterNames = [];
+			if(nbt['parameters']!=undefined){
+				for(var n=0;n<19;n++){
+					var filterFluid = nbt['parameters']['filter' + n];
+					if(filterFluid){
+						listedFilterNames.push('' + filterFluid);
+						listedFilters.push(fluidText(fluidName('' + filterFluid)));
+					}
+				}
+			}
+			var filterText = GREEN + '全部放行';
+			if(listedFilters.length>0){
+				var filterCount = 0;
+				filterText = '';
+				for(var m=0;m<listedFilters.length;m++){
+					var netAmount = (nbt['ooBECNetCondensate']!=undefined && nbt['ooBECNetCondensate'][listedFilterNames[m]]!=undefined) ? nbt['ooBECNetCondensate'][listedFilterNames[m]] : 0;
+					var filterAmount = (netAmount > 0 ? AQUA + standards(netAmount) : AQUA + '0') + YELLOW + ' L';
+					filterCount++;
+					filterText += (filterCount>1 ? '\\n' : '') + listedFilters[m] + TAB + ALIGNRIGHT + filterAmount;
+				}
+				filterText = GREEN + filterCount + GOLD + ' 种' + ALIGNRIGHT + '\\n' + filterText;
+			}
+			return filterText
+		}
+	</line>
+	<!--观测阵列 15756-->
+	<line displayname="§6纳米蜂群等级">
+		if(nbt['mID']==15756 && nbt['ooBECNaniteTierName']!=undefined){
+			return GREEN + nbt['ooBECNaniteTierName']
+		}
+	</line>
+	<line displayname="§6纳米蜂群数量">
+		if(nbt['mID']==15756 && nbt['ooBECNaniteCount']!=undefined){
+			return YELLOW + standards(nbt['ooBECNaniteCount']) + RED + ' / ' + YELLOW + standards(30720)
+		}
+	</line>
+	<line displayname="§6可用凝聚态">
+		if(nbt['mID']==15756 && nbt['ooBECNetCondensate']!=undefined){
+			var assemblerKeys = Object.keys(nbt['ooBECNetCondensate']);
+			var assemblerText = '';
+			var assemblerCount = 0;
+			for(var i=0;i<assemblerKeys.length;i++){
+				if(assemblerKeys[i]=='hashCode') continue;
+				var assemblerFluid = fluidName(assemblerKeys[i]);
+				var assemblerAmount = nbt['ooBECNetCondensate'][assemblerKeys[i]];
+				if(assemblerAmount>0 && assemblerFluid!='__ERROR__'){
+					assemblerCount++;
+					assemblerText += (assemblerCount>1 ? '\\n' : '') + fluidText(assemblerFluid) + TAB + ALIGNRIGHT + AQUA + standards(assemblerAmount) + YELLOW + ' L';
+				}
+			}
+			if(assemblerCount>0){
+				return GREEN + assemblerCount + GOLD + ' 种' + ALIGNRIGHT + '\\n' + assemblerText
+			}
+		}
+	</line>
+	<!--传送节点 15757-->
+	<line displayname="§6节点状态">
+		if(nbt['mID']==15757 && nbt['ooBECIONodeState']!=undefined){
+			return translate('GT5U.gui.text.ionode_status.' + nbt['ooBECIONodeState'])
+		}
+	</line>
+	<line displayname="§6并行状态">
+		if(nbt['mID']==15757 && nbt['ooBECIONodeMaxParallel']!=undefined){
+			return YELLOW + standards(nbt['parallels']) + RED + ' / ' + YELLOW + standards(nbt['ooBECIONodeMaxParallel'])
+		}
+	</line>
+	<line displayname="§6提供纳米蜂群">
+		if(nbt['mID']==15757 && nbt['ooBECIONodeProvidedTierName']!=undefined){
+			return YELLOW + standards(nbt['ooBECIONodeNaniteCount']) + ' ' + GREEN + nbt['ooBECIONodeProvidedTierName']
+		}
+	</line>
+	<line displayname="§6所需纳米蜂群">
+		if(nbt['mID']==15757 && nbt['ooBECIONodeTierName']!=undefined){
+			return GREEN + nbt['ooBECIONodeTierName']
+		}
+	</line>
+	<line displayname="§6下一阶段蜂群">
+		if(nbt['mID']==15757 && nbt['ooBECIONodeNextTierName']!=undefined){
+			return AQUA + nbt['ooBECIONodeNextTierName']
+		}
+	</line>
+	<line displayname="§6凝聚态物质">
+		if(nbt['mID']==15757 && nbt['required']!=undefined){
+			var requiredKeys = Object.keys(nbt['required']);
+			var requiredText = '';
+			var requiredCount = 0;
+			for(var i=0;i<requiredKeys.length;i++){
+				if(requiredKeys[i]=='hashCode') continue;
+				var requiredAmount = nbt['required'][requiredKeys[i]];
+				var requiredFluid = fluidName(requiredKeys[i]);
+				if(requiredAmount>0 && requiredFluid!='__ERROR__'){
+					requiredCount++;
+					var providedAmount = (nbt['ooBECNetCondensate']!=undefined && nbt['ooBECNetCondensate'][requiredKeys[i]]!=undefined) ? nbt['ooBECNetCondensate'][requiredKeys[i]] : 0;
+					requiredText += (requiredCount>1 ? '\\n' : '') + fluidText(requiredFluid) + TAB + ALIGNRIGHT + AQUA + standards(providedAmount) + RED + ' / ' + YELLOW + standards(requiredAmount) + YELLOW + ' L';
+				}
+			}
+			if(requiredCount>0){
+				return GREEN + requiredCount + GOLD + ' 种' + ALIGNRIGHT + '\\n' + requiredText
+			}
+		}
+	</line>
+	<!--endregion-->
+
+	<!--region 高能粒子-->
+	<!--束流源室 10506-->
+	<line displayname="§5粒子类型">
+		if(nbt['mID']==10506 && modValue('beamline.amount.fmt')>0){
+			return AQUA + beamParticleText(infoRaw('beamline.particle.fmt'))
+		}
+	</line>
+	<line displayname="§9束流能量">
+		if(nbt['mID']==10506 && modValue('beamline.energy.eV.fmt')>0){
+			var roundedEnergy = Math.round(modValue('beamline.energy.eV.fmt'));
+			if(roundedEnergy < 1000000){return YELLOW + standards(roundedEnergy) + GOLD + ' eV'}
+			return sci_format(roundedEnergy) + GOLD + ' eV'
+		}
+	</line>
+	<line displayname="§2束流聚焦">
+		if(nbt['mID']==10506 && modValue('beamline.focus.fmt')>0){
+			return YELLOW + Math.round(modValue('beamline.focus.fmt') * 10) / 10
+		}
+	</line>
+	<line displayname="§6束流通量">
+		if(nbt['mID']==10506 && modValue('beamline.amount.fmt')>0){
+			return YELLOW + standards(modValue('beamline.amount.fmt'))
+		}
+	</line>
+
+	<!--束流仓 3014 10503 10504-->
+	<line displayname="§5粒子类型">
+		if((nbt['mID']==10503 || nbt['mID']==10504 || nbt['mID']==3014) && modValue('beamline.amount.fmt')>0){
+			return AQUA + beamParticleText(infoRaw('beamline.particle.fmt'))
+		}
+	</line>
+	<line displayname="§9束流能量">
+		if((nbt['mID']==10503 || nbt['mID']==10504 || nbt['mID']==3014) && modValue('beamline.amount.fmt')>0){
+			var hatchEnergy = Math.round(modValue('beamline.energy.keV.fmt') * 1000) / 1000;
+			if(hatchEnergy < 1000000){
+				return YELLOW + standards(hatchEnergy) + GOLD + ' keV'
+			}
+			return sci_format(hatchEnergy) + GOLD + ' keV'
+		}
+	</line>
+	<line displayname="§2束流聚焦">
+		if((nbt['mID']==10503 || nbt['mID']==10504 || nbt['mID']==3014) && modValue('beamline.amount.fmt')>0){
+			return YELLOW + Math.round(modValue('beamline.focus.fmt') * 10) / 10
+		}
+	</line>
+	<line displayname="§6束流通量">
+		if((nbt['mID']==10503 || nbt['mID']==10504 || nbt['mID']==3014) && modValue('beamline.amount.fmt')>0){
+			return YELLOW + standards(modValue('beamline.amount.fmt'))
+		}
+	</line>
+
+	<!--region 束流蚀刻-->
+	<!--线性加速器 10505-->
+	<line displayname="§5粒子类型">
+		if(nbt['mID']==10505 && modValue('beamline.amount.fmt')>0){
+			var segments = ("" + infoRaw('beamline.particle.fmt')).split("\\\\\\\\");
+			for(var index = 1; index < segments.length; index++){
+				var keyPosition = ("" + segments[index]).indexOf('particle.');
+				if(keyPosition >= 0){
+					return AQUA + translate(segments[index].substring(keyPosition))
+						+ ((segments.length > 2) ? ' ' + segments[segments.length - 1] : '')
+				}
+			}
+		}
+	</line>
+	<line displayname="§6束流通量">
+		if(nbt['mID']==10505 && modValue('beamline.amount.fmt')>0){
+			return YELLOW + standards(modValue('beamline.amount.fmt'))
+		}
+	</line>
+	<line displayname="§9输入能量">
+		if(nbt['mID']==10505 && modValue('beamline.energy.keV.fmt')>0){
+			return YELLOW + standards(modValue('beamline.energy.keV.fmt')) + GOLD + ' keV'
+		}
+	</line>
+	<line displayname="§9输出能量">
+		if(nbt['mID']==10505){
+			var outputEnergy = parseFloat(("" + infoRawAfter('beamline.energy.keV.fmt', 'beamline.out_pre.hdr')).split("\\\\\\\\").pop());
+			if(outputEnergy > 0){return YELLOW + standards(outputEnergy) + GOLD + ' keV'}
+		}
+	</line>
+	<line displayname="§2输入聚焦">
+		if(nbt['mID']==10505 && modValue('beamline.focus.fmt')>0){
+			return YELLOW + Math.round(modValue('beamline.focus.fmt') * 10) / 10
+		}
+	</line>
+	<line displayname="§2输出聚焦">
+		if(nbt['mID']==10505){
+			var outputFocus = parseFloat(("" + infoRawAfter('beamline.focus.fmt', 'beamline.out_pre.hdr')).split("\\\\\\\\").pop());
+			if(outputFocus > 0){return YELLOW + Math.round(outputFocus * 10) / 10}
+		}
+	</line>
+	<line displayname="§e机器聚焦度">
+		if(nbt['mID']==10505 && modValue('beamline.temperature.fmt')>0 && modValue('beamline.coolusage.fmt')>0){
+			var machineFocus = -0.9 * (modValue('beamline.coolusage.fmt') - 1) * Math.pow(1.1, 0.2 * modValue('beamline.temperature.fmt')) + 110;
+			return YELLOW + Math.min(Math.max(Math.round(machineFocus * 10) / 10, 5), 90)
+		}
+	</line>
+	<line displayname="§b冷却液">
+		if(nbt['mID']==10505 && modValue('beamline.temperature.fmt')>0){
+			var coolantTemp = modValue('beamline.temperature.fmt');
+			if(coolantTemp == 1){return fluidText('超级冷却液') + GOLD + ' 1 K'}
+			if(coolantTemp == 60){return fluidText('冷却液') + GOLD + ' 60 K'}
+			if(coolantTemp == 77){return fluidText('液氮') + GOLD + ' 77 K'}
+			if(coolantTemp == 90){return fluidText('液氧') + GOLD + ' 90 K'}
+			return GOLD + coolantTemp + ' K'
+		}
+	</line>
+	<line displayname="§b冷却液流量">
+		if(nbt['mID']==10505 && modValue('beamline.coolusage.fmt')>0){
+			return YELLOW + standards(modValue('beamline.coolusage.fmt') * 1000) + GREEN + ' L/s'
+		}
+	</line>
+
+	<!--同步加速器 10507-->
+	<line displayname="§5输入粒子">
+		if(nbt['mID']==10507 && modValue('beamline.amount.fmt')>0){
+			return AQUA + beamParticleText(infoRaw('beamline.particle.fmt'))
+		}
+	</line>
+	<line displayname="§5输出粒子">
+		if(nbt['mID']==10507 && modValue('beamline.amount.fmt')>0){
+			return AQUA + beamParticleText(infoRawAfter('beamline.particle.fmt', 'beamline.out_pre.hdr'))
+		}
+	</line>
+	<line displayname="§6输入通量">
+		if(nbt['mID']==10507 && modValue('beamline.amount.fmt')>0){
+			return YELLOW + standards(modValue('beamline.amount.fmt'))
+		}
+	</line>
+	<line displayname="§6输出通量">
+		if(nbt['mID']==10507){
+			var outputRate = parseFloat(("" + infoRawAfter('beamline.amount.fmt', 'beamline.out_pre.hdr')).split("\\\\\\\\").pop());
+			if(outputRate > 0){return YELLOW + standards(outputRate)}
+		}
+	</line>
+	<line displayname="§9输入能量">
+		if(nbt['mID']==10507 && modValue('beamline.energy.keV.fmt')>0){
+			return YELLOW + standards(modValue('beamline.energy.keV.fmt')) + GOLD + ' keV'
+		}
+	</line>
+	<line displayname="§9输出能量">
+		if(nbt['mID']==10507 && modValue('beamline.energy.eV.fmt')>0){
+			var roundedEnergy = Math.round(modValue('beamline.energy.eV.fmt'));
+			if(roundedEnergy < 1000000){return YELLOW + standards(roundedEnergy) + GOLD + ' eV'}
+			return sci_format(roundedEnergy) + GOLD + ' eV'
+		}
+	</line>
+	<line displayname="§2输入聚焦">
+		if(nbt['mID']==10507){
+			var inputFocus = parseFloat(("" + infoRawAfter('beamline.focus.fmt', 'beamline.in_pre.hdr')).split("\\\\\\\\").pop());
+			if(inputFocus > 0){return (inputFocus < 25 ? RED : YELLOW) + Math.round(inputFocus * 10) / 10}
+		}
+	</line>
+	<line displayname="§2输出聚焦">
+		if(nbt['mID']==10507){
+			var outputFocus = parseFloat(("" + infoRawAfter('beamline.focus.fmt', 'beamline.out_pre.hdr')).split("\\\\\\\\").pop());
+			if(outputFocus > 0){return YELLOW + Math.round(outputFocus * 10) / 10}
+		}
+	</line>
+	<line displayname="§e机器聚焦">
+		if(nbt['mID']==10507 && modValue('beamline.focus.fmt')>0){
+			return YELLOW + Math.round(modValue('beamline.focus.fmt') * 10) / 10
+		}
+	</line>
+	<line displayname="§b冷却液">
+		if(nbt['mID']==10507 && modValue('beamline.temperature.fmt')>0){
+			var coolantTemp = modValue('beamline.temperature.fmt');
+			if(coolantTemp == 1){return fluidText('超级冷却液') + GOLD + ' 1 K'}
+			if(coolantTemp == 60){return fluidText('冷却液') + GOLD + ' 60 K'}
+			if(coolantTemp == 77){return fluidText('液氮') + GOLD + ' 77 K'}
+			if(coolantTemp == 90){return fluidText('液氧') + GOLD + ' 90 K'}
+			return GOLD + coolantTemp + ' K'
+		}
+	</line>
+
+	<!--束流靶室 10508-->
+	<line displayname="§5粒子类型">
+		if(nbt['mID']==10508 && modValue('beamline.amount.fmt')>0){
+			return AQUA + beamParticleText(infoRaw('beamline.particle.fmt'))
+		}
+	</line>
+	<line displayname="§9束流能量">
+		if(nbt['mID']==10508 && modValue('beamline.energy.eV.fmt')>0){
+			var roundedEnergy = Math.round(modValue('beamline.energy.eV.fmt'));
+			if(roundedEnergy < 1000000){return YELLOW + standards(roundedEnergy) + GOLD + ' eV'}
+			return sci_format(roundedEnergy) + GOLD + ' eV'
+		}
+	</line>
+	<line displayname="§9配方能量">
+		if(nbt['mID']==10508 && nbt['lastTCRecipeInputParticle']>=0){
+			var minEnergyEV = parseFloat((nbt['lastTCRecipeMinEnergy'] * 1000).toFixed(2));
+			var maxEnergyEV = parseFloat((nbt['lastTCRecipeMaxEnergy'] * 1000).toFixed(2));
+			var inputEnergy = modValue('beamline.energy.eV.fmt');
+			var energyTone = (inputEnergy < minEnergyEV || inputEnergy > maxEnergyEV) ? RED : GREEN;
+			return energyTone + standards(minEnergyEV) + '-' + standards(maxEnergyEV) + GOLD + ' eV'
+		}
+	</line>
+	<line displayname="§2束流聚焦">
+		if(nbt['mID']==10508 && modValue('beamline.focus.fmt')>0){
+			return YELLOW + Math.round(modValue('beamline.focus.fmt') * 10) / 10
+		}
+	</line>
+	<line displayname="§2配方聚焦">
+		if(nbt['mID']==10508 && nbt['lastTCRecipeInputParticle']>=0){
+			var requiredFocus = Math.round(nbt['lastTCRecipeMinFocus'] * 10) / 10;
+			var focusTone = (modValue('beamline.focus.fmt') < requiredFocus) ? RED : GREEN;
+			return focusTone + requiredFocus
+		}
+	</line>
+	<line displayname="§6束流通量">
+		if(nbt['mID']==10508 && modValue('beamline.amount.fmt')>0){
+			return YELLOW + standards(modValue('beamline.amount.fmt'))
+		}
+	</line>
+	<line displayname="§6可用掩膜">
+		if(nbt['mID']==10508 && modValue('beamline.amount.fmt')>0){
+			var inputEnergyKeV = modValue('beamline.energy.eV.fmt') / 1000;
+			var inputFocus = modValue('beamline.focus.fmt');
+			var matchedMasks = [];
+			var maskTable = tcMaskBounds();
+			for(var tableIndex = 0; tableIndex < maskTable.length; tableIndex++){
+				var maskBounds = maskTable[tableIndex];
+				if(inputEnergyKeV < maskBounds[0] || inputEnergyKeV > maskBounds[1] || inputFocus < maskBounds[2]){continue}
+				if(matchedMasks.indexOf(maskBounds[3]) < 0){matchedMasks.push(maskBounds[3])}
+			}
+			if(matchedMasks.length == 0){return RED + '无可用掩膜'}
+			if(matchedMasks.length >= 7){return GREEN + matchedMasks.slice(0, 5).join(' / ') + GRAY + ' 等' + matchedMasks.length + '种'}
+			return GREEN + matchedMasks.join(' / ')
+		}
+	</line>
+	<!--endregion-->
+
+	<!--region 粒子物理-->
+	<!--束流反射镜 3016-->
+	<line displayname="§5粒子类型">
+		if(nbt['mID']==3016 && nbt['ooBeamInRate']>0){
+			return AQUA + translate('particle.' + nbt['ooBeamInParticleName']) + ' ' + nbt['ooBeamInParticleShort']
+		}
+	</line>
+	<line displayname="§9束流能量">
+		if(nbt['mID']==3016 && nbt['ooBeamInRate']>0){
+			var inputEnergy = Math.round(nbt['ooBeamInEnergy'] * 1000) / 1000;
+			if(inputEnergy < 1000000){return YELLOW + standards(inputEnergy) + GOLD + ' keV'}
+			return sci_format(inputEnergy) + GOLD + ' keV'
+		}
+	</line>
+	<line displayname="§2束流聚焦">
+		if(nbt['mID']==3016 && nbt['ooBeamInRate']>0){
+			return YELLOW + Math.round(nbt['ooBeamInFocus'] * 10) / 10
+		}
+	</line>
+	<line displayname="§6束流通量">
+		if(nbt['mID']==3016 && nbt['ooBeamInRate']>0){
+			return YELLOW + standards(nbt['ooBeamInRate'])
+		}
+	</line>
+
+	<!--束流稳定器 3018-->
+	<line displayname="§5粒子类型">
+		if(nbt['mID']==3018 && nbt['ooBeamInRate']>0){
+			return AQUA + translate('particle.' + nbt['ooBeamInParticleName']) + ' ' + nbt['ooBeamInParticleShort']
+		}
+	</line>
+	<line displayname="§9束流能量">
+		if(nbt['mID']==3018 && nbt['storedBeamEnergy']>0){
+			var storedEnergy = Math.round(nbt['storedBeamEnergy'] * 1000) / 1000;
+			if(storedEnergy < 1000000){return YELLOW + standards(storedEnergy) + GOLD + ' keV'}
+			return sci_format(storedEnergy) + GOLD + ' keV'
+		}
+	</line>
+	<line displayname="§2束流聚焦">
+		if(nbt['mID']==3018 && nbt['storedBeamEnergy']>0){
+			return YELLOW + Math.round(nbt['storedBeamFocus'] * 10) / 10
+		}
+	</line>
+	<line displayname="§6储存粒子">
+		if(nbt['mID']==3018){
+			return YELLOW + standards(nbt['cumulativeBeamRate']) + RED + ' / ' + LPURPLE + standards(100000)
+		}
+	</line>
+	<line displayname="§6目标通量">
+		if(nbt['mID']==3018){
+			return YELLOW + standards(nbt['playerTargetBeamRate'])
+		}
+	</line>
+
+	<!--束流分束器 3017-->
+	<line displayname="§5粒子类型">
+		if(nbt['mID']==3017 && nbt['ooBeamInRate']>0){
+			return AQUA + translate('particle.' + nbt['ooBeamInParticleName']) + ' ' + nbt['ooBeamInParticleShort']
+		}
+	</line>
+	<line displayname="§9束流能量">
+		if(nbt['mID']==3017 && nbt['ooBeamInRate']>0){
+			var inputEnergy = Math.round(nbt['ooBeamInEnergy'] * 1000) / 1000;
+			if(inputEnergy < 1000000){return YELLOW + standards(inputEnergy) + GOLD + ' keV'}
+			return sci_format(inputEnergy) + GOLD + ' keV'
+		}
+	</line>
+	<line displayname="§2束流聚焦">
+		if(nbt['mID']==3017 && nbt['ooBeamInRate']>0){
+			return YELLOW + Math.round(nbt['ooBeamInFocus'] * 10) / 10
+		}
+	</line>
+	<line displayname="§6束流通量">
+		if(nbt['mID']==3017 && nbt['ooBeamInRate']>0){
+			return YELLOW + standards(nbt['ooBeamInRate'])
+		}
+	</line>
+	<line displayname="§6分流出口">
+		if(nbt['mID']==3017 && nbt['ooSplitterOutCount']>0){
+			return (nbt['ooSplitterAcceptCount']>0 ? GREEN : RED) + nbt['ooSplitterAcceptCount'] + RED + ' / ' + LPURPLE + nbt['ooSplitterOutCount']
+		}
+	</line>
+	<line displayname="§6单仓输出通量">
+		if(nbt['mID']==3017 && nbt['ooSplitterAcceptCount']>0){
+			return YELLOW + standards(nbt['ooSplitterOutRate'])
+		}
+	</line>
+	<!--束流合成器 3015-->
+	<line displayname="§6缓存粒子">
+		if(nbt['mID']==3015){
+			var particleKeys = ['photon','zboson','wboson','higgs','graviton','electron','muon','tau','electron_neutrino','muon_neutrino','tau_neutrino','proton','neutron','lambda','omega','eta','jpsi','upsilon','alpha'];
+			var listedCount = 0;
+			var cacheLines = '';
+			for(var i=0;i<particleKeys.length;i++){
+				var storedAmount = nbt['VALUE'+i];
+				if(storedAmount>0){
+					listedCount++;
+					cacheLines += (listedCount>1 ? '\\n' : '') + GREEN + translate('particle.' + particleKeys[i]) + TAB + ALIGNRIGHT + YELLOW + standards(storedAmount);
+				}
+			}
+			if(listedCount>0){
+				return GREEN + listedCount + GOLD + ' 种' + ALIGNRIGHT + '\\n' + cacheLines
+			}
+		}
+	</line>
+
+	<!--LHC 3013-->
+	<line displayname="§6机器模式">
+		if(nbt['mID']==3013){
+			return GOLD + (nbt['machineMode']==1 ? '对撞器' : '加速器')
+		}
+	</line>
+	<line displayname="§6束流能量">
+		if(nbt['mID']==3013 && nbt['energy']>0){
+			var targetEnergyEV = nbt['boostMode'] > 0 ? 1000000000000 : nbt['playerBeamEnergy'];
+			return YELLOW + sci_format(Math.round(nbt['energy'] * 1000)) + RED + ' / ' + WHITE + sci_format(targetEnergyEV) + GOLD + ' eV'
+		}
+	</line>
+	<line displayname="§6束流通量">
+		if(nbt['mID']==3013 && nbt['rate']>0){
+			return YELLOW + standards(nbt['rate'])
+		}
+	</line>
+	<line displayname="§6循环次数">
+		if(nbt['mID']==3013 && nbt['rate']>0 && nbt['playerAccelCycles']>0){
+			var cycleRatio = nbt['accelerationCycleCounter'] / nbt['playerAccelCycles'];
+			var cycleTone = cycleRatio >= 0.66 ? GREEN : (cycleRatio >= 0.33 ? YELLOW : RED);
+			return cycleTone + nbt['accelerationCycleCounter'] + RED + ' / ' + AQUA + nbt['playerAccelCycles']
+		}
+	</line>
+	<line displayname="§6增压流体">
+		if(nbt['mID']==3013 && nbt['boostMode']>0){
+			return fluidText(fluidName(nbt['boostMode'] == 1 ? 'quarkgluonplasma' : 'molten.magmatter'))
+		}
+	</line>
+	<line displayname="§6流体消耗">
+		if(nbt['mID']==3013 && nbt['boostMode']>0 && nbt['rate']>0){
+			return YELLOW + standards(nbt['rate']) + GREEN + ' L/s'
+		}
+	</line>
+	<!--endregion-->
+	<!--endregion-->
+
+	<!--region 神锻-->
+	<!--主机-->
+	<line displayname="§6燃料种类">
+		if(nbt['mID']==15411 && nbt['selectedFuelType']!=undefined){
+			return fuelName(nbt['selectedFuelType'])
+		}
+	</line>
+	<line displayname="§6燃料系数">
+		if(nbt['mID']==15411 && nbt['fuelConsumptionFactor']!=undefined){
+			return YELLOW+nbt['fuelConsumptionFactor']
+		}
+	</line>
+	<line displayname="§6燃料消耗">
+		if(nbt['mID']==15411 && nbt['fuelConsumptionFactor']!=undefined && nbt['internalBattery']>0){
+			var factor = nbt['fuelConsumptionFactor'];
+			var fuelType = (nbt['selectedFuelType']==undefined) ? 0 : nbt['selectedFuelType'];
+			var stemCut = (nbt['upgrades']!=undefined && nbt['upgrades']['upgrade2']==true) ? 0.8 : 1;
+			var perSec = ((fuelType==0) ? factor*300*Math.pow(1.15,factor)
+				: ((fuelType==1) ? factor*2*Math.pow(1.08,factor) : factor/25))
+				* stemCut * (nbt['batteryCharging']?2:1);
+			if(perSec>0){return YELLOW+(perSec<10 ? perSec.toFixed(2) : standards(perSec))+GREEN+' L/s'}
+		}
+	</line>
+	<line displayname="§6燃料存储">
+		if(nbt['mID']==15411 && nbt['batterySize']>0){
+			var batteryNow = (nbt['internalBattery']==undefined) ? 0 : nbt['internalBattery'];
+			var batteryMax = nbt['batterySize'];
+			return (batteryNow>=1000000000 ? sci_format(batteryNow) : YELLOW+standards(batteryNow))
+				+RED+' / '
+				+(batteryMax>=1000000000 ? sci_format(batteryMax) : YELLOW+standards(batteryMax))
+				+(nbt['batteryCharging'] ? GREEN+' 充能中' : '')
+		}
+	</line>
+	<line displayname="§6引力碎片">
+		if(nbt['mID']==15411 && nbt['gravitonShardsAvailable']!=undefined){
+			var shardNow = nbt['gravitonShardsAvailable'];
+			var shardSpent = (nbt['gravitonShardsSpent']==undefined) ? 0 : nbt['gravitonShardsSpent'];
+			if(shardNow==0 && shardSpent==0){return null}
+			if(nbt['inversion']){return (shardNow==0) ? null : YELLOW+standards(shardNow)}
+			return YELLOW+standards(shardNow)+RED+' / '+YELLOW+standards(shardNow+shardSpent)
+		}
+	</line>
+	<line displayname="§6机器结构">
+		if(nbt['mID']==15411 && nbt['ringAmount']!=undefined){
+			return YELLOW+nbt['ringAmount']+AQUA+' 环'
+		}
+	</line>
+	<line displayname="§6里程碑">
+		if(nbt['mID']==15411){
+			if(nbt['inversion']){return GRAY+OBF+'a'+RESET+WHITE+BOLD+'反转'+RESET+GRAY+OBF+'a'+RESET}
+			return GREEN+'积累中'
+		}
+	</line>
+	<line displayname="§6充能">
+		if(nbt['mID']==15411){return forgeMilestone(nbt['ooFogM0'], nbt['ooFogP0'], 0)}
+	</line>
+	<line displayname="§6转化">
+		if(nbt['mID']==15411){return forgeMilestone(nbt['ooFogM1'], nbt['ooFogP1'], 1)}
+	</line>
+	<line displayname="§6催化">
+		if(nbt['mID']==15411){return forgeMilestone(nbt['ooFogM2'], nbt['ooFogP2'], 2)}
+	</line>
+	<line displayname="§6构成">
+		if(nbt['mID']==15411){return forgeMilestone(nbt['ooFogM3'], nbt['ooFogP3'], 3)}
+	</line>
+
+	<!--高炉词条-->
+	<line displayname="§6机器模式">
+		if(nbt['mID']==15412 && nbt['furnaceMode']!=undefined){
+			if(nbt['furnaceMode']){return YELLOW+'熔炉模式'}
+			return YELLOW+'高炉模式'
+		}
+	</line>
+	<line displayname="§6机器炉温">
+		if(nbt['mID']==15412 || nbt['mID']==15413){
+			var heatNow = modValue('tt.infodata.multi.capacity.heat.effective', 'Effective Heat Capacity|生效温度');
+			var heatMax = modValue('tt.infodata.multi.capacity.heat', 'Heat Capacity|最大温度');
+			if(heatNow!=null && heatMax!=null){return YELLOW+heatNow+GOLD+'K'+RED+' / '+YELLOW+heatMax+GOLD+'K'}
+		}
+	</line>
+
+	<!--自动化词条-->
+	<line displayname="§6机器模式">
+		if(nbt['mID']==15415 && nbt['magmatterMode']!=undefined){
+			if(nbt['magmatterMode']){return YELLOW+'磁单极子'}
+			return YELLOW+'夸克胶子'
+		}
+	</line>
+	<line displayname="§6配方状态">
+		if(nbt['mID']==15415){
+			if(nbt['mMaxProgresstime']>0){return GREEN+'加工中'}
+			if(nbt['recipeInProgress']){return YELLOW+'等待投料'}
+			return AQUA+'空闲'
+		}
+	</line>
+	<line displayname="§6预期输入">
+		if(nbt['mID']==15415){
+			var req = nbt['inputPlasmas'];
+			if(req==undefined){return null}
+			var reqCount = req['numberOfPlasmas'];
+			if(reqCount==undefined || reqCount<=0){return null}
+			var held = nbt['ooModFluids'];
+			var nl = String.fromCharCode(10);
+			var out = YELLOW+reqCount+GOLD+' 种';
+			for(var i=0;i<reqCount;i++){
+				var entry = nbt[''+i+'fluidStack'];
+				var needAmt = req[i+'fluidAmount'];
+				var fluidKey = null;
+				if(entry!=undefined && entry['FluidName']!=undefined){fluidKey = ''+entry['FluidName']}
+				if(needAmt==undefined && entry!=undefined){needAmt=entry['Amount']}
+				var haveAmt = 0;
+				if(held!=undefined && fluidKey!=null){
+					for(var k=0;k<held['count'];k++){
+						if(held[k+'n']==fluidKey){haveAmt=held[k+'a'];break}
+					}
+				}
+				var shown = (fluidKey!=null) ? fluidName(fluidKey) : null;
+				if(shown==null || shown=='__ERROR__'){shown = (fluidKey!=null) ? fluidKey : ('?'+i)}
+				if(held==undefined){
+					out += nl+GREEN+shown+TAB+ALIGNRIGHT+AQUA+standards(needAmt||0)+YELLOW+' L'
+				}else{
+					out += nl+GREEN+shown+TAB+ALIGNRIGHT+(haveAmt==(needAmt||0) ? GREEN : (haveAmt<(needAmt||0) ? YELLOW : DRED))+standards(haveAmt)+RED+' / '+AQUA+standards(needAmt||0)+YELLOW+' L'
+				}
+			}
+			return out
+		}
+	</line>
+
+	<!--模块通用词条-->
+	<line displayname="§6机器并行">
+		if(nbt['mID']>=15412 && nbt['mID']<=15415){
+			var parNow = modValue('GT5U.infodata.parallel.current', 'Current Parallel|当前并行');
+			var parMax = modValue('tt.infodata.multi.max_parallel', 'Max Parallel|最大并行');
+			if(parNow!=null && parMax!=null){return YELLOW+parNow+RED+' / '+YELLOW+parMax}
+			if(parMax!=null){return YELLOW+parMax}
+		}
+	</line>
+	<line displayname="§6时间倍率">
+		if(nbt['mID']>=15412 && nbt['mID']<=15415){
+			var speedMul = modValue('tt.infodata.multi.multiplier.recipe_time', 'Recipe time multiplier|配方时间倍率');
+			if(speedMul!=null && speedMul>0){return (speedMul<1 ? GREEN : (speedMul>1 ? RED : YELLOW))+(speedMul*100).toFixed(1)+BLUE+'%'}
+		}
+	</line>
+	<line displayname="§6能量倍率">
+		if(nbt['mID']>=15412 && nbt['mID']<=15415){
+			var energyMul = modValue('tt.infodata.multi.multiplier.energy', 'Energy multiplier|能量倍率');
+			if(energyMul!=null && energyMul>0){return (energyMul<1 ? GREEN : (energyMul>1 ? RED : YELLOW))+(energyMul*100).toFixed(1)+BLUE+'%'}
+		}
+	</line>
+	<line displayname="§6超频系数">
+		if(nbt['mID']>=15412 && nbt['mID']<=15415){
+			var ocFactor = modValue('tt.infodata.multi.divisor.recipe_time.non_perfect_oc', 'Recipe time divisor|非完美OC');
+			if(ocFactor!=null && ocFactor>0){return YELLOW+ocFactor.toFixed(2)}
+		}
+	</line>
+	<line displayname="§6每并行电压">
+		if(nbt['mID']>=15412 && nbt['mID']<=15415 && nbt['processingVoltage']>0){
+			var volt = nbt['processingVoltage'];
+			return (volt>=1000000000 ? sci_format(""+volt) : YELLOW+standards(volt))+GOLD+' EU '+voltTier(volt)
+		}
+	</line>
+	<line displayname="§d机器功率">
+		if(nbt['mID']>=15412 && nbt['mID']<=15415){
+			var power = modValue('tt.infodata.multi.currently_using', 'Currently using|当前使用');
+			if(power!=null && power>0){return avgPower(power)}
+		}
+	</line>
+	<!--endregion-->
+
+	<!--region 衰变库-->
+	<line displayname="§6同位素">
+		if(nbt['mID']==15751){
+			if(nbt['isotope']==undefined){return GRAY+'空'}
+			var isoName=name(nbt['isotope']);
+			if(isoName.indexOf('__ERROR__')<0){return isoName}
+			return GRAY+'空'
+		}
+	</line>
+	<line displayname="§6同位素数量">
+		if(nbt['mID']==15751){
+			var cap=parseFloat(infoNum('Capacity: '));
+			var isoAmt=(nbt['storedIsotope']==undefined) ? 0 : nbt['storedIsotope'];
+			if(cap>0){return YELLOW+standards(isoAmt)+GRAY+' / '+YELLOW+standards(cap)}
+			return YELLOW+standards(isoAmt)
+		}
+	</line>
+	<line displayname="§6衰变产物">
+		if(nbt['mID']==15751){
+			if(nbt['product']==undefined){return GRAY+'空'}
+			var prdName=name(nbt['product']);
+			if(prdName.indexOf('__ERROR__')<0){return prdName}
+			return GRAY+'空'
+		}
+	</line>
+	<line displayname="§6产物数量">
+		if(nbt['mID']==15751 && nbt['storedProduct']!=undefined){
+			return YELLOW+standards(nbt['storedProduct'])
+		}
+	</line>
+	<line displayname="§6衰变速率">
+		if(nbt['mID']==15751){
+			var rateRaw=infoRaw('Decay Rate: ');
+			if(rateRaw!=null){
+				var decayRate=parseFloat(rateRaw.substring(12).replace(/§./g,''));
+				if(decayRate>0){
+					if(decayRate>=1){return YELLOW+standards(decayRate)+GREEN+' /s'}
+					return YELLOW+standards(1/decayRate)+GREEN+' s/ea'
+				}
+			}
+		}
+	</line>
+	<!--endregion-->
+
+	<!--region 世界加速器-->
+	<line displayname="§d加速模式">
+		if(nbt['mID']>=11100 && nbt['mID']<=11107 && nbt['mAccelMode']!=undefined){
+			if(nbt['mAccelMode']==0){return GREEN+'随机刻'}
+			return GREEN+'机器'}
+	</line>
+	<line displayname="§d加速范围">
+		if(nbt['mID']>=11100 && nbt['mID']<=11107 && nbt['mAccelMode']==0 && nbt['mRadius']>=0){
+			return YELLOW+nbt['mRadius']+AQUA+' 方块'
+		}
+	</line>
+	<line displayname="§d加速倍率">
+		if(nbt['mID']>=11100 && nbt['mID']<=11107 && nbt['mSpeed']>=0){
+			return YELLOW+Math.pow(2,Math.min(nbt['mSpeed'],8))+GOLD+'x'
+		}
+	</line>
+	<line displayname="§d机器功率">
+		if(nbt['mID']>=11100 && nbt['mID']<=11107){
+			var demand=infoNum('GT5U.infodata.world_accelerator.consuming');
+			if(demand!=null){
+				if(nbt['mAccelMode']==1 && VTier[nbt['mSpeed']]!=undefined){return YELLOW+'6'+GOLD+' A '+VTier[nbt['mSpeed']]}
+				return avgPower(demand)
+			}
+		}
+	</line>
+	<!--endregion-->
+
+	<!--region 微型虫洞发生器-->
+	<line displayname="§6虫洞状态">
+		if(nbt['mID']==13115){
+			var prefix='GT5U.infodata.wormhole_generator.';
+			if(infoRaw(prefix+'status.active')!=null){return GREEN+'激活'}
+			if(infoRaw(prefix+'status.decaying')!=null){return YELLOW+'衰减中'}
+			if(infoRaw(prefix+'status.inactive')!=null){return YELLOW+'未激活'}
+			if(infoRaw(prefix+'status.no_energy')!=null){return RED+'输入仓无能量'}
+			if(infoRaw(prefix+'status.no_destination')!=null){return RED+'无目的地'}
+			if(infoRaw(prefix+'no_link')!=null){return RED+'未建立链接'}
+			if(infoRaw(prefix+'structure_error')!=null){return RED+'结构等级不足'}
+		}
+	</line>
+	<line displayname="§6虫洞直径">
+		if(nbt['mID']==13115){
+			var diameter=parseFloat(infoNum('GT5U.infodata.wormhole_generator.diameter'));
+			if(diameter>0){return YELLOW+standards(diameter)+GREEN+' 埃'}
+		}
+	</line>
+	<line displayname="§6路由上限">
+		if(nbt['mID']==13115){
+			var diameter=parseFloat(infoNum('GT5U.infodata.wormhole_generator.diameter'));
+			if(diameter>0){return avgPower(Math.pow(diameter/2,2)*32)}
+		}
+	</line>
+	<!--endregion-->
+
+	<!--region 大酸性-->
+	<line displayname="§6毒性残留">
+		if(nbt['mID']==31088 && nbt['residueCapacity']>0){
+			var ratioPct = nbt['toxicResidue']/nbt['residueCapacity']*100;
+			return YELLOW+standards(nbt['toxicResidue'])+RED+' / '+YELLOW+standards(nbt['residueCapacity'])+"\\n"+
+				"§6残留占比"+TAB+ALIGNRIGHT+(ratioPct>=66 ? RED : (ratioPct>=33 ? YELLOW : GREEN))+ratioPct.toFixed(1)+BLUE+'%'
+		}
+	</line>
+	<line displayname="§6残留变化">
+		if(nbt['mID']==31088 && nbt['residueIncrease']!=undefined){
+			var net = nbt['residueIncrease']-nbt['residueDecay'];
+			var tone = net>0 ? RED : (net<0 ? GREEN : YELLOW);
+			if(net<=0){return tone+standards(net)}
+			return tone+'+'+standards(net)
+		}
+	</line>
+	<line displayname="§6最大流量">
+		if(nbt['mID']==31088 && nbt['maxFluidUse']!=undefined){
+			return YELLOW+standards(nbt['maxFluidUse'])+GREEN+' L/t'
+		}
+	</line>
+	<line displayname="§6碱增幅">
+		if(nbt['mID']==31088 && nbt['boosterEUBoost']!=undefined){
+			if(nbt['boosterEUBoost']>1 && nbt['boosterBoostTicks']>0){
+				return YELLOW+nbt['boosterEUBoost'].toFixed(1)+GOLD+'x'+GREEN+' '+formatTimes(nbt['boosterBoostTicks'])
+			}
+			return GRAY+'无'
+		}
+	</line>
+	<line displayname="§6机械臂">
+		if(nbt['mID']==31088 && nbt['robotArmAmount']>0){
+			var cnt = Math.min(nbt['robotArmAmount'],16);
+			return VTier[nbt['robotArmTier']+1]+GRAY+' × '+(nbt['robotArmAmount']>16 ? RED : GREEN)+cnt+GRAY+'/'+YELLOW+'16'
+		}
+	</line>
+	<!--endregion-->
+
+	<!--region NAC-->
+	<line displayname="§6外壳等级">
+		if(nbt['mID']==9504 && nbt['machineTier']>=0){
+			return voltageTierName(8*Math.pow(4,nbt['machineTier']))
+		}
+	</line>
+	<line displayname="§6含杂度">
+		if(nbt['mID']==9506 && nbt['fluidAmount']>0){
+			var impurityPct = nbt['impurityFluidAmount']/nbt['fluidAmount']*100;
+			return (impurityPct>=65 ? RED : (impurityPct<=15 ? GREEN : YELLOW))+impurityPct.toFixed(1)+BLUE+'%'
+		}
+	</line>
+	<line displayname="§6激光源仓">
+		if(nbt['mID']==9507 && nbt['installed']!=undefined){
+			if(nbt['installed']==1 && nbt['laserTier']!=undefined){
+				return YELLOW+formatAmps(nbt['laserAmps'])+GOLD+' A '+VTier[nbt['laserTier']]
+			}
+			return RED+'未安装'
+		}
+	</line>
+	<!--endregion-->
+
+	<!--region 巨离心-->
+	<line displayname="§6涡轮槽位">
+		if(nbt['mID']==1033 && nbt['multiTier']>0){return YELLOW+(nbt['multiTier']*2)}
+	</line>
+	<line displayname="§6总涡轮等级">
+		if(nbt['mID']==1033 && nbt['RP']!=undefined){return YELLOW+(nbt['RP']/4)}
+	</line>
+	<line displayname="§6机器模式">
+		if(nbt['mID']==1033 && nbt['multiMode']!=undefined){
+			if(nbt['multiMode']==0){return LPURPLE+'轻型模式'}
+			if(nbt['multiMode']==2){return DGREEN+'重型模式'}
+			return BLUE+'标准模式'
+		}
+	</line>
+	<line displayname="§6流体需求">
+		if(nbt['mID']==1033 && nbt['tier2FluidOn']!=undefined){
+			if(nbt['tier2FluidOn']==1){return AQUA+'生物催化推进液'}
+			return AQUA+'煤油'
+		}
+	</line>
+	<!--endregion-->
+
+	<!--region HIP-->
+	<line displayname="§6当前热量">
+		if(nbt['mID']==3006 && nbt['heat']!=undefined){
+			var heat = nbt['heat'];
+			return ((nbt['cooling']==1 || heat>=80) ? RED : (heat>=50 ? YELLOW : GREEN)) + heat.toFixed(1) + BLUE + "%"
+		}
+	</line>
+	<line displayname="§c过热状态">
+		if(nbt['mID']==3006 && nbt['cooling']!=undefined){
+			if(nbt['cooling']==1){return RED+BOLD+'过热'}
+			return GREEN+'正常'
+		}
+	</line>
+	<line displayname="§6每秒升温">
+		if(nbt['mID']==3006 && nbt['mMaxProgresstime']>0 && nbt['coilTier']!=undefined){
+			return YELLOW+(5*Math.pow(0.9,nbt['coilTier'])).toFixed(2) + BLUE + "%"
+		}
+	</line>
+	<line displayname="§6每秒降温">
+		if(nbt['mID']==3006 && nbt['heat']>0 && !(nbt['mMaxProgresstime']>0) && nbt['coolingTimer']!=undefined){
+			return YELLOW+(2+nbt['coolingTimer']) + BLUE + "%"
+		}
+	</line>
+	<line displayname="§6距离过热">
+		if(nbt['mID']==3006 && nbt['mMaxProgresstime']>0 && nbt['cooling']==0 && nbt['heat']!=undefined && nbt['coilTier']!=undefined){
+			var upRate = 5*Math.pow(0.9,nbt['coilTier']);
+			var seconds = (100-nbt['heat'])/upRate;
+			if(seconds>0){return formatTimes(Math.ceil(seconds)*20)}
+		}
+	</line>
+	<!--endregion-->
+
+	<!--region 巨固化-->
+	<line displayname="§6结构等级">
+		if(nbt['mID']==14050 && nbt['multiTier']>0){
+			return GOLD+'T'+nbt['multiTier']
+		}
+	</line>
+	<line displayname="§6铸造模块">
+		if(nbt['mID']==14050 && nbt['multiTier']>0){
+			var moduleNames=['','超致密铸造盆','宇宙坍缩者','原型电压稳定器','感知超频器','流线型铸造器','日耀投射强化','超级冷却器'];
+			var moduleColors=[GRAY,YELLOW,DPURPLE,GREEN,DAQUA,RED,LPURPLE,AQUA];
+			var mods=[nbt['module1OR'],nbt['module2OR'],nbt['module3OR'],nbt['module4OR']].slice(0,nbt['multiTier']+1), out=[];
+			for(var i=0;i<mods.length;i++){
+				if(mods[i]!=0){out.push(moduleColors[mods[i]]+moduleNames[mods[i]])}
+			}
+			if(out.length>0){return out.join("\\n"+TAB+ALIGNRIGHT)}
+			return GRAY+'未安装'
+		}
+	</line>
+	<line displayname="§6升级组合">
+		if(nbt['mID']==14050 && nbt['multiTier']>0){
+			var mods=[nbt['module1OR'],nbt['module2OR'],nbt['module3OR'],nbt['module4OR']].slice(0,nbt['multiTier']+1);
+			var pairs=[], helio=0, i=0;
+			for(i=0;i<mods.length;i++){if(mods[i]==6){helio++}}
+			if(mods.indexOf(1)>=0 && mods.indexOf(5)>=0){pairs.push(AQUA+'最优生产')}
+			if(mods.indexOf(3)>=0 && mods.indexOf(4)>=0){pairs.push(GREEN+'谐和效率')}
+			if(helio>=3){pairs.push(LPURPLE+'熵增核心')}
+			if(mods.indexOf(7)>=0 && mods.indexOf(2)>=0){pairs.push(DPURPLE+'现实潜能')}
+			if(pairs.length>0){return pairs.join(GRAY+' + ')}
+			return GRAY+'无'
+		}
+	</line>
+	<line displayname="§6速度加成">
+		if(nbt['mID']==14050 && nbt['multiTier']>0){
+			if(nbt['ooFoundrySpd']!=undefined){
+				return YELLOW+(nbt['ooFoundrySpd']*100).toFixed(0)+(nbt['ooFoundryEnt']||'')+BLUE+'%'
+			}
+			var mods=[nbt['module1OR'],nbt['module2OR'],nbt['module3OR'],nbt['module4OR']].slice(0,nbt['multiTier']+1);
+			var helio=0, spdAdd=0, spdMul=1, i=0;
+			for(i=0;i<mods.length;i++){
+				if(mods[i]==6){helio++}
+				if(mods[i]==2){spdMul=spdMul*4}
+				if(mods[i]==5){spdAdd=spdAdd+1.5}
+			}
+			if(mods.indexOf(1)>=0 && mods.indexOf(5)>=0){spdAdd=spdAdd+0.8}
+			if(mods.indexOf(7)>=0 && mods.indexOf(2)>=0){spdMul=spdMul*2}
+			return YELLOW+(((1.5+spdAdd)*spdMul)*100).toFixed(0)+((helio>=3)?'?':'')+BLUE+'%'
+		}
+	</line>
+	<line displayname="§6能耗修正">
+		if(nbt['mID']==14050 && nbt['multiTier']>0){
+			if(nbt['ooFoundryEu']!=undefined){
+				return YELLOW+(nbt['ooFoundryEu']*100).toFixed(0)+(nbt['ooFoundryEnt']||'')+BLUE+'%'
+			}
+			var mods=[nbt['module1OR'],nbt['module2OR'],nbt['module3OR'],nbt['module4OR']].slice(0,nbt['multiTier']+1);
+			var helio=0, euAdd=0, euMul=1, i=0;
+			for(i=0;i<mods.length;i++){
+				if(mods[i]==6){helio++}
+				if(mods[i]==2){euMul=euMul*4}
+				if(mods[i]==3){euAdd=euAdd-0.1; euMul=euMul*0.8}
+			}
+			if(mods.indexOf(3)>=0 && mods.indexOf(4)>=0){euAdd=euAdd-0.5}
+			if(mods.indexOf(7)>=0 && mods.indexOf(2)>=0){euMul=euMul*2}
+			return YELLOW+(((1.0+euAdd)*euMul)*100).toFixed(0)+((helio>=3)?'?':'')+BLUE+'%'
+		}
+	</line>
+	<line displayname="§6并行规模">
+		if(nbt['mID']==14050 && nbt['multiTier']>0){
+			if(nbt['ooFoundryPar']!=undefined){
+				return YELLOW+nbt['ooFoundryPar'].toFixed(0)+(nbt['ooFoundryEnt']||'')
+			}
+			var mods=[nbt['module1OR'],nbt['module2OR'],nbt['module3OR'],nbt['module4OR']].slice(0,nbt['multiTier']+1);
+			var helio=0, parAdd=0, i=0;
+			for(i=0;i<mods.length;i++){
+				if(mods[i]==6){helio++}
+				if(mods[i]==1){parAdd=parAdd+12}
+			}
+			if(mods.indexOf(1)>=0 && mods.indexOf(5)>=0){parAdd=parAdd+8}
+			return YELLOW+(16+parAdd).toFixed(0)+((helio>=3)?'?':'')
+		}
+	</line>
+	<line displayname="§6超频系数">
+		if(nbt['mID']==14050 && nbt['multiTier']>0){
+			if(nbt['ooFoundryOc']!=undefined){
+				return YELLOW+(2.0+nbt['ooFoundryOc']).toFixed(2)+(nbt['ooFoundryEnt']||'')
+			}
+			var mods=[nbt['module1OR'],nbt['module2OR'],nbt['module3OR'],nbt['module4OR']].slice(0,nbt['multiTier']+1);
+			var helio=0, ocAdd=0, i=0;
+			for(i=0;i<mods.length;i++){
+				if(mods[i]==6){helio++}
+				if(mods[i]==4){ocAdd=ocAdd+0.4}
+			}
+			if(mods.indexOf(3)>=0 && mods.indexOf(4)>=0){ocAdd=ocAdd+0.1}
+			return YELLOW+(2.0+ocAdd).toFixed(2)+((helio>=3)?'?':'')
+		}
+	</line>
+	<!--endregion-->
+
+	<!--region QFT-->
+	<line displayname="§b流体模式">
+		if(nbt['mFluidMode']==1){return GOLD+'输出流体'}
+		if(nbt['mFluidMode']==0){return WHITE+'输出物品'}
+	</line>
+	<line displayname="§6最大并行">
+		if(nbt['mID']==31151 && nbt['mMaxParallel']>0){return YELLOW+standards(nbt['mMaxParallel'])}
+	</line>
+	<line displayname="§6最高配方等级">
+		if(nbt['mID']==31151 && nbt['ooQFTCraft']>0){return AQUA+'T'+nbt['ooQFTCraft']}
+	</line>
+	<line displayname="§6聚焦加成">
+		if(nbt['mID']==31151 && nbt['mActive']==1){
+			var hasNp = nbt['doNeptunium']==1, hasFm = nbt['doFermium']==1;
+			var npColor = gradTwo('C8DCCD','C8DCCD'), feColor = gradTwo('4B5A19','4B5A19');
+			if(hasNp && hasFm){return npColor+'镎聚焦'+GRAY+' + '+feColor+'镄增幅'}
+			if(hasNp){return npColor+'镎聚焦'}
+			if(hasFm){return feColor+'镄增幅'}
+			return RED+'未开启'
+		}
+	</line>
+	<line displayname="§6聚焦等级">
+		if(nbt['mID']==31151 && nbt['ooQFTFocus']>0){return GOLD+nbt['ooQFTFocus']}
+	</line>
+	<line displayname="§6聚焦产物">
+		if(nbt['mID']==31151 && nbt['ooQFTItem']!=undefined){
+			var itemName = name(nbt['ooQFTItem']);
+			if(itemName!='__ERROR__'){
+				var plainName = itemName.replace(/§./g,"");
+				var colored = fluidText(plainName);
+				if(colored.length>plainName.length){return colored}
+				return GOLD+plainName
+			}
+		}
+		if(nbt['mID']==31151 && nbt['ooQFTFluid']!=undefined){
+			var fluidPlain = (""+fluidName(nbt['ooQFTFluid'])).replace(/§./g,"");
+			var fluidColored = fluidText(fluidPlain);
+			if(fluidColored.length>fluidPlain.length){return fluidColored}
+			return DGREEN+fluidPlain
+		}
+	</line>
+	<line displayname="§6等离子消耗">
+		if(nbt['mID']==31151 && nbt['ooQFTFocus']>0 && nbt['mMaxParallel']>0){
+			var parallel = Math.min(nbt['mMaxParallel'], nbt['lastParallel']||0);
+			if(parallel<=0){parallel = nbt['mMaxParallel']}
+			return YELLOW+standards(Math.round(4*nbt['ooQFTFocus']*Math.sqrt(parallel)))+GREEN+' L/s'
+		}
+	</line>
+	<!--endregion-->
+
+	<!--region LATEX-->
+	<line displayname="§6弹性奇点">
+		if(nbt['mID']==15752){
+			if(!hasRubberSingularity()){return RED+"未插入"}
+			return animatedText('橡胶聚合','弹性相生','奇点共鸣',2,GOLD)
+		}
+	</line>
+	<line displayname="§6橡胶减免">
+		if(nbt['mID']==15752 && nbt['ooLatexPipe']!=undefined){
+			var reductionRate = 0.0625 * nbt['ooLatexPipe'];
+			if(hasRubberSingularity()){reductionRate += 0.25}
+			return YELLOW + (reductionRate*100).toFixed(2) + BLUE + "%"
+		}
+	</line>
+	<!--endregion-->
+
+	<!--region 量子计算机-->
+	<line displayname="§a超频比">
+		if(nbt['mID']==15450 && nbt['mActive']==1) {return AQUA+nbt['eOverClock']}
+	</line>
+	<line displayname="§a过压比">
+		if(nbt['mID']==15450 && nbt['mActive']==1) {return AQUA+nbt['eOverVolt']}
+	</line>
+	<line displayname="§c机箱热量">
+		if(nbt['mID']==15450 && nbt['mActive']==1) {return RED+standards(nbt['eHeat'])}
+	</line>
+	<line displayname="§c最低算力需求">
+		if(nbt['eDataR'] != undefined && nbt['mActive']==1 && nbt['eDataR'] != 0) {return standards(nbt['eDataR']) +RED+ "/s"}
+	</line>
+	<line displayname="§6当前算力">
+		var availableData = nbt['eDataA'];
+		var machineId = nbt['mID'];
+		if(availableData != undefined && nbt['mActive']==1 && machineId != 15410 && (availableData > 0 || [15311,15313,15331,14001,14003,14007,14008,14009].indexOf(machineId)!=-1)) {return YELLOW+standards(availableData) +GREEN+ "/s"}
+	</line>
+	<line displayname="§6可用无线算力">
+		if(nbt['ooInfo']!=undefined){
+			for(var i=0;i<nbt['ooInfo'].length;i++){
+				var raw = nbt['ooInfo'][i];
+				if(raw!=undefined && raw.indexOf('tt.infodata.qc.total_wireless_computation')==0){
+					var txt = nbt['ooInfoDecodable'] ? Java.type('gregtech.api.interfaces.tileentity.IGregTechDeviceInformation').decode(raw) : raw;
+					var num = txt.match(/\\d+/g);
+					var v = num!=undefined ? num[num.length-1] : undefined;
+					if(v!=undefined) return YELLOW+standards(v)+GREEN+"/s";
+				}
+			}
+		}
+	</line>
+	<line displayname="§a总算力需求">
+		if(nbt['eComputationRequired'] != undefined && nbt['mActive']==1) {return GREEN+standards(nbt['eComputationRequired'] / 20)}
+	</line>
+	<line displayname="§9进度">
+		if(nbt['eComputationRequired'] != undefined && nbt['mActive']==1) {return YELLOW+standards(((nbt['eComputationRequired'] - nbt['eComputationRemaining']) / 20).toFixed(0)) +RED+ " / " +GOLD+ standards((nbt['eComputationRequired'] / 20 ))}
+	</line>
+	<line displayname="§b接口ID">
+		if(nbt['eID']>=0 && nbt['mID']==15441){return GOLD+nbt['eID']}
+	</line>
+	<!--endregion-->
+
+	<!--region 净水线-->
 	<line displayname="§6并行设置">
 		if(nbt['configuredParallel']!=undefined){
 			return YELLOW + standards(nbt['configuredParallel'])
@@ -635,20 +1946,24 @@
 			return GOLD + "已切换 " + AQUA + nbt['numSwapsPerformed'] + GOLD + " 次"
 		}
 	</line>
-	<line displayname="§6当前透镜">
+	<line displayname="§6透镜需求">
 		if(nbt['mID']==9409 && nbt['mActive']==1){
-			switch(nbt['numSwapsPerformed']){
-				case 0:return WHITE + "双锂透镜";break;
-				case 1:return RED + "合成玉透镜";break;
-				case 2:return GOLD + "琥珀透镜";break;
-				case 3:return YELLOW + "风之魔晶透镜";break;
-				case 4:return GREEN + "绿宝石透镜";break;
-				case 5:return AQUA + "魔力钻石透镜";break;
-				case 6:return DBLUE + "蓝黄玉透镜";break;
-				case 7:return DPURPLE + "紫水晶透镜";break;
-				case 8:return GRAY + "氟铁电气石透镜";break;
-				case 9:return WHITE + "双锂透镜";break;
+			if(nbt['numSwapsPerformed']>=9){return GREEN+'循环完成'}
+			var lensIndex = nbt['numSwapsPerformed'];
+			var readyToSwap = !(nbt['timeUntilNextSwap']>0);
+			if(!readyToSwap){lensIndex = lensIndex - 1}
+			lensIndex = ((lensIndex%9)+9)%9;
+			if(QLENS[lensIndex]!=undefined){
+				var lensLabel = gradTwo(QLENS[lensIndex][1],QLENS[lensIndex][2]) + QLENS[lensIndex][0] + '透镜';
+				if(readyToSwap){return RED + '需换 ' + lensLabel}
+				return lensLabel
 			}
+		}
+	</line>
+	<line displayname="§6当前透镜">
+		if(nbt['mID']==9409 && nbt['mActive']==1 && nbt['numSwapsPerformed']>0){
+			var lensIndex = ((nbt['numSwapsPerformed']-1)%9+9)%9;
+			if(QLENS[lensIndex]!=undefined){return gradTwo(QLENS[lensIndex][1],QLENS[lensIndex][2])+QLENS[lensIndex][0]+'透镜'}
 		}
 	</line>
 	<line displayname="§6下次切换">
@@ -673,43 +1988,40 @@
 	</line>
 	<line displayname="§6流体需求">
 		if(nbt['mID']==9412 && nbt['mActive']==1){
-			T7WaterFluidInput = "";
-			T7Water0 = "\\n" + GREEN + "超级冷却液" + TAB + ALIGNRIGHT + AQUA + standards(10000) + YELLOW + " L";
-			T7Water1 = "\\n" + GREEN + "氦" + TAB + ALIGNRIGHT + AQUA + standards(10000) + YELLOW + " L";
-			T7Water3 = "\\n" + GREEN + "氖" + TAB + ALIGNRIGHT + AQUA + standards(7500) + YELLOW + " L";
-			T7Water5 = "\\n" + GREEN + "氪" + TAB + ALIGNRIGHT + AQUA + standards(5000) + YELLOW + " L";
-			T7Water7 = "\\n" + GREEN + "氙" + TAB + ALIGNRIGHT + AQUA + standards(2500) + YELLOW + " L";
-			T7Water2367 = "\\n" + GREEN + "熔融超导粗胚" + TAB + ALIGNRIGHT + AQUA + standards(1440) + YELLOW + " L";
-			T7Water4567 = "\\n" + GREEN + "熔融中子" + TAB + ALIGNRIGHT + AQUA + standards(4608) + YELLOW + " L";
-			switch(nbt['controlSignal']){
-				case 0:T7WaterFluidInput += T7Water0;break;
-				case 1:T7WaterFluidInput += T7Water1;break;
-				case 2:T7WaterFluidInput += T7Water2367;break;
-				case 3:T7WaterFluidInput += T7Water3 + T7Water2367;break;
-				case 4:T7WaterFluidInput += T7Water4567;break;
-				case 5:T7WaterFluidInput += T7Water5 + T7Water4567;break;
-				case 6:T7WaterFluidInput += T7Water2367 + T7Water4567;break;
-				case 7:T7WaterFluidInput += T7Water7 + T7Water2367 + T7Water4567;break;
-				default:T7WaterFluidInput += GREEN + "本次运行无需输入流体";break;
-			}
-			return T7WaterFluidInput
-		}
-	</line>
-	<line displayname="§6已存流体">
-		if(nbt['mID']==9412 && nbt['mActive']==1 && nbt['insertedFluidMap']){
-			var lines=[];
-			var fluidMap=nbt['insertedFluidMap'];
-			for(var key in fluidMap){
-				var fluid=fluidMap[key];
-				if(fluid && fluid['Amount']>0){
-					lines.push(GREEN + fluidName(fluid['FluidName']) + TAB + ALIGNRIGHT + AQUA + standards(fluid['Amount']) + YELLOW + " L");
+			var needNames=[],needAmounts=[],signal=nbt['controlSignal'];
+			if(signal==0){needNames=['超级冷却液'];needAmounts=[10000]}
+			else if(signal==1){needNames=['氦'];needAmounts=[10000]}
+			else if(signal==2){needNames=['超导粗胚'];needAmounts=[1440]}
+			else if(signal==3){needNames=['氖','超导粗胚'];needAmounts=[7500,1440]}
+			else if(signal==4){needNames=['熔融中子'];needAmounts=[4608]}
+			else if(signal==5){needNames=['氪','熔融中子'];needAmounts=[5000,4608]}
+			else if(signal==6){needNames=['超导粗胚','熔融中子'];needAmounts=[1440,4608]}
+			else if(signal==7){needNames=['氙','超导粗胚','熔融中子'];needAmounts=[2500,1440,4608]}
+			var nl=String.fromCharCode(10);
+			if(needNames.length==0){return nl + GREEN + "本次运行无需输入流体"}
+			var out=[],i=0,usedSlots={};
+			for(i=0;i<needNames.length;i++){
+				var haveAmt=0,shownName=needNames[i];
+				for(var slotKey in nbt['insertedFluidMap']){
+					var entry=nbt['insertedFluidMap'][slotKey];
+					if(!entry || !(entry['Amount']>0)){continue}
+					var localName=fluidName(entry['FluidName']);
+					var plainName=(""+localName).replace(/§./g,"");
+					if(plainName.indexOf(needNames[i])>=0){
+						haveAmt+=entry['Amount'];
+						usedSlots[slotKey]=1;
+						if(needNames[i]=='超导粗胚' && localName!='__ERROR__'){shownName=localName}
+					}
 				}
+				out.push(fluidText(shownName) + TAB + ALIGNRIGHT + (haveAmt==needAmounts[i] ? GREEN : (haveAmt<needAmounts[i] ? YELLOW : DRED)) + standards(haveAmt) + RED + " / " + AQUA + standards(needAmounts[i]) + YELLOW + " L");
 			}
-			if(lines.length > 0){
-				return "\\n" + lines.join("\\n");
-			}else{
-				return RED + "暂无";
+			for(var slotKey2 in nbt['insertedFluidMap']){
+				if(usedSlots[slotKey2]){continue}
+				var extraEntry=nbt['insertedFluidMap'][slotKey2];
+				if(!extraEntry || !(extraEntry['Amount']>0)){continue}
+				out.push(fluidText(fluidName(extraEntry['FluidName'])) + TAB + ALIGNRIGHT + DRED + standards(extraEntry['Amount']) + RED + " / 0" + YELLOW + " L");
 			}
+			return nl + out.join(nl)
 		}
 	</line>
 	<line displayname="§6输出倍率">
@@ -812,8 +2124,9 @@
 			}
 		}
 	</line>
+	<!--endregion-->
 
-	<!-- 样板输入镜像 -->
+	<!--region 样板输入镜像-->
 	<line displayname="§b已绑定至">
 		if (nbt['mID'] == 2716) {
 			if ( nbt['master'] != undefined) {
@@ -823,9 +2136,10 @@
 			}
 		}
 	</line>
+	<!--endregion-->
 
-	<!-- 超维度等离子锻炉 -->
-	<line displayname="§6连续运行时间">
+	<!--region 超维度等离子锻炉-->
+	<line displayname="§6连续运行">
 		if (nbt['mID']==1004 && nbt['eRunningTime']!=undefined){return GOLD+formatTimes(nbt['eRunningTime'])}
 	</line>
 	<line displayname="§6催化剂折扣">
@@ -840,12 +2154,13 @@
 	<line displayname="§6每并行额外消耗催化剂">
 		var dRaw = (nbt['mID']==1004) ? infoRaw("GT5U.infodata.plasma_forge.ticks_run_fuel_discount") : null;
 		if (dRaw != null){
-			var dPs = ("" + dRaw).split("\\\\\\\\");
-			if (parseInt(dPs[3]) > 0){return AQUA+standards(parseInt(dPs[3]))+YELLOW + " L"}
+			var discountParts = ("" + dRaw).split("\\\\\\\\");
+			if (parseInt(discountParts[3]) > 0){return AQUA+standards(parseInt(discountParts[3]))+YELLOW + " L"}
 		}
 	</line>
+	<!--endregion-->
 
-	<!-- 黑洞压缩机 -->
+	<!--region 黑洞压缩机-->
 	<line displayname="§d黑洞状态">
 		if (nbt['mID']==3008){
 			switch(nbt['blackHoleStatus']){
@@ -860,8 +2175,9 @@
 			return GOLD + nbt['blackHoleStability'] + BLUE + "%"
 		}
 	</line>
+	<!--endregion-->
 
-	<!-- YOT -->
+	<!--region YOT-->
 	<line displayname="§b流体锁定">
 		if(nbt['isFluidLocked']==1){return judge(1)}
 	</line>
@@ -887,8 +2203,9 @@
 			return AQUA+standards(nbt['mStorageCurrent'])+YELLOW+'L '+GREEN+fluidName(nbt['mFluidName'])
 		}
 	</line>
+	<!--endregion-->
 
-	<!-- 中子活化器 -->
+	<!--region 中子活化器-->
 	<line displayname="§6活化器高度">
 		if(nbt['mID']==32013){return
 			YELLOW+nbt['height']+GOLD+' 层'+
@@ -897,84 +2214,84 @@
 			"\\n"+"§d最高-mKeV:"+TAB+ALIGNRIGHT+RED+standards((nbt['mCeil']/1000000).toFixed(0))+GOLD+' mKeV'
 		}
 	</line>
+	<!--endregion-->
 
-	<!-- 蓝搅拌 -->
+	<!--region 蓝搅拌-->
 	<line displayname="§6并行数">
-		if(nbt['eMultiplier']>=64){return colorcir('§'+nbt['eMultiplier']+'§',3,1)}
-		if(nbt['eMultiplier']<64 && nbt['eMultiplier']>16){return colorcir('§'+nbt['eMultiplier']+'§',3)}
-		if(nbt['eMultiplier']<=16){return colorcir(nbt['eMultiplier'],2)}
+		if(nbt['eMultiplier']!=undefined){return YELLOW + standards(nbt['eMultiplier'])}
 	</line>
+	<!--endregion-->
 
-	<!-- 工业电弧炉 -->
+	<!--region 工业电弧炉-->
 	<line displayname="§6机器模式">
 		if(nbt['mID']==15548 && nbt['mode']!=undefined){
-			var arMo = ['电弧炉','高炉','矿石'];
-			if(arMo[nbt['mode']] != undefined){return WHITE + arMo[nbt['mode']]}
+			var modeNames = ['电弧炉','高炉','矿石'];
+			if(modeNames[nbt['mode']] != undefined){return WHITE + modeNames[nbt['mode']]}
 		}
 	</line>
 	<line displayname="§6电极种类">
 		if(nbt['mID']==15548){
-			var arEl = arcE(nbt['electrode']);
-			if(arEl == null){return GRAY + "无"}
-			return fluidText(arEl[0] + "电极")
+			var electrode = arcE(nbt['electrode']);
+			if(electrode == null){return GRAY + "无"}
+			return fluidText(electrode[0] + "电极")
 		}
 	</line>
 	<line displayname="§6并行上限">
 		if(nbt['mID']==15548){
-			var arPl = arcE(nbt['electrode']);
-			if(arPl != null){
-				if(arPl[3] == 0){
-					var arInf = nbt['effectState'];
-					var arPv = (arInf == undefined) ? undefined : arInf['infinityTargetParallel'];
-					if(arPv == undefined){return YELLOW + "2^n"}
-					var arN = Math.round(Math.log(parseInt(arPv, 10)) / Math.LN2);
-					return YELLOW + "2^" + arN + GRAY + " = " + YELLOW + standards(arPv)
+			var electrode = arcE(nbt['electrode']);
+			if(electrode != null){
+				if(electrode[3] == 0){
+					var effectState = nbt['effectState'];
+					var infinityParallel = (effectState == undefined) ? undefined : effectState['infinityTargetParallel'];
+					if(infinityParallel == undefined){return YELLOW + "2^n"}
+					var parallelExp = Math.round(Math.log(parseInt(infinityParallel, 10)) / Math.LN2);
+					return YELLOW + "2^" + parallelExp + GRAY + " = " + YELLOW + standards(infinityParallel)
 				}
-				return YELLOW + standards(arPl[3])
+				return YELLOW + standards(electrode[3])
 			}
 		}
 	</line>
 	<line displayname="§6速度加成">
 		if(nbt['mID']==15548){
-			var arSv = arcE(nbt['electrode']);
-			if(arSv != null){return YELLOW + Math.round(arSv[2] * 100) + BLUE + "%"}
+			var electrode = arcE(nbt['electrode']);
+			if(electrode != null){return YELLOW + Math.round(electrode[2] * 100) + BLUE + "%"}
 		}
 	</line>
 	<line displayname="§6耗电倍率">
 		if(nbt['mID']==15548){
-			var arEu = arcE(nbt['electrode']);
-			if(arEu != null){return AQUA + arEu[6] + "×"}
+			var electrode = arcE(nbt['electrode']);
+			if(electrode != null){return AQUA + electrode[6] + "×"}
 		}
 	</line>
 	<line displayname="§6超频机制">
 		if(nbt['mID']==15548){
-			var arOc = arcE(nbt['electrode']);
-			if(arOc != null){return LPURPLE + arOc[4] + "/" + arOc[5]}
+			var electrode = arcE(nbt['electrode']);
+			if(electrode != null){return LPURPLE + electrode[4] + "/" + electrode[5]}
 		}
 	</line>
 	<line displayname="§6启动惩罚">
 		if(nbt['mID']==15548){
-			var arSp = arcE(nbt['electrode']);
-			if(arSp != null){return RED + (arSp[7] + 1) + "×"}
+			var electrode = arcE(nbt['electrode']);
+			if(electrode != null){return RED + (electrode[7] + 1) + "×"}
 		}
 	</line>
 	<line displayname="§6启动电流">
 		if(nbt['mID']==15548){
-			var arIa = arcE(nbt['electrode']);
-			if(arIa != null){
-				var arAmp = Math.max(1, Math.ceil(30 / 32 * Math.max(1, arIa[3]) * (arIa[7] + 1) * arIa[6]));
-				return YELLOW + standards(arAmp) + GOLD + " A"
+			var electrode = arcE(nbt['electrode']);
+			if(electrode != null){
+				var startingAmps = Math.max(1, Math.ceil(30 / 32 * Math.max(1, electrode[3]) * (electrode[7] + 1) * electrode[6]));
+				return YELLOW + standards(startingAmps) + GOLD + " A"
 			}
 		}
 	</line>
 	<line displayname="§6电极耐久">
 		if(nbt['mID']==15548){
-			var arEc = arcE(nbt['electrode']);
-			if(arEc != null && nbt['electrodeDamagePercentage']!=undefined){
-				var arDp = nbt['electrodeDamagePercentage'];
-				var arPc = Math.round((1 - arDp) * 100);
-				var arCl = (arPc < 25) ? RED : (arPc < 50 ? YELLOW : GREEN);
-				return arCl + standards(Math.round(arEc[1] * (1 - arDp))) + GRAY + " / " + standards(arEc[1]) + " " + arCl + arPc + BLUE + "%"
+			var electrode = arcE(nbt['electrode']);
+			if(electrode != null && nbt['electrodeDamagePercentage']!=undefined){
+				var damagePct = nbt['electrodeDamagePercentage'];
+				var healthPct = Math.round((1 - damagePct) * 100);
+				var healthColor = (healthPct < 25) ? RED : (healthPct < 50 ? YELLOW : GREEN);
+				return healthColor + standards(Math.round(electrode[1] * (1 - damagePct))) + RED + " / " + standards(electrode[1]) + " " + healthColor + healthPct + BLUE + "%"
 			}
 		}
 	</line>
@@ -983,49 +2300,53 @@
 			if(nbt['durabilityCostThisRun']!=undefined){return RED + nbt['durabilityCostThisRun'] + GRAY + " 耐久"}
 		}
 	</line>
+	<!--endregion-->
 
-	<!-- 细菌培养缸 -->
+	<!--region 细菌培养缸-->
 	<line displayname="§6预期产出">
 		if(nbt['mID']==12712){
-			var bvE = infoRaw('BW.infoData.BioVat.expectedProduction.fmt');
-			if(bvE != null){
-				var bvP = ("" + bvE).split("\\\\\\\\");
-				var bvV = (bvP.length > 1) ? parseInt(bvP[bvP.length - 1], 10) : NaN;
-				if(!isNaN(bvV) && bvV > 0){return YELLOW + bvV + BLUE + "%"}
+			var expectedRaw = infoRaw('BW.infoData.BioVat.expectedProduction.fmt');
+			if(expectedRaw != null){
+				var expectedParts = ("" + expectedRaw).split("\\\\\\\\");
+				var expectedPct = (expectedParts.length > 1) ? parseInt(expectedParts[expectedParts.length - 1], 10) : NaN;
+				if(!isNaN(expectedPct) && expectedPct > 0){return YELLOW + expectedPct + BLUE + "%"}
 			}
 		}
 	</line>
 	<line displayname="§6实际产出">
 		if(nbt['mID']==12712){
-			var bvR = infoRaw('BW.infoData.BioVat.production.fmt');
-			if(bvR != null){
-				var bvQ = ("" + bvR).split("\\\\\\\\");
-				var bvW = (bvQ.length > 1) ? parseInt(bvQ[bvQ.length - 1], 10) : NaN;
-				if(!isNaN(bvW) && bvW > 0){return YELLOW + bvW + BLUE + "%"}
+			var actualRaw = infoRaw('BW.infoData.BioVat.production.fmt');
+			if(actualRaw != null){
+				var actualParts = ("" + actualRaw).split("\\\\\\\\");
+				var actualPct = (actualParts.length > 1) ? parseInt(actualParts[actualParts.length - 1], 10) : NaN;
+				if(!isNaN(actualPct) && actualPct > 0){return YELLOW + actualPct + BLUE + "%"}
 			}
 		}
 	</line>
+	<!--endregion-->
 
-	<!-- 巨冰箱T2 -->
+	<!--region 巨冰箱T2-->
 	<line displayname="§6亚空间冷却">
-		var scN = subspaceF();
-		if(scN != null){return fluidText(scN)}
+		var coolantName = subspaceFluidName();
+		if(coolantName != null){return fluidText(coolantName)}
 		if(nbt['mID'] == 12731 && infoRaw('BW.infoData.mega_vacuum_freezer.subspace_cooling.inactive') != null){return RED + "关闭"}
 	</line>
 	<line displayname="§6无损次数">
-		var sbN = subspaceF();
-		if(sbN != null){
-			var sbV = subspaceB(sbN);
-			if(sbV > 0){return YELLOW + sbV}
+		var coolantName = subspaceFluidName();
+		if(coolantName != null){
+			var coolantLevel = subspaceLevel(coolantName);
+			if(coolantLevel > 0){return YELLOW + coolantLevel}
 		}
 	</line>
+	<!--endregion-->
 
-	<!-- 离心机 -->
+	<!--region 离心机-->
 	<line displayname="§6离心动量">
 		if(nbt['momentum']!=undefined){return YELLOW+nbt['momentum']+ BLUE + "%"}
 	</line>
+	<!--endregion-->
 
-	<!-- EEC工业屠宰场 -->
+	<!--region EEC工业屠宰场-->
 	<line displayname="§6动画">
 		if(nbt['mAnimationEnabled']==0){return RED+'节省TPS模式'}
 		if(nbt['mAnimationEnabled']==1){return GREEN+'好看的动画'}
@@ -1042,17 +2363,15 @@
 		if(nbt['voidAllDamagedAndEnchantedItems']==0){return RED+'你可曾听到ME元件的哀嚎'}
 		if(nbt['voidAllDamagedAndEnchantedItems']==1){return GREEN+'好一似食尽鸟投林'}
 	</line>
+	<!--endregion-->
 		
-	<!-- 超净间 -->
+	<!--region 超净间-->
 	<line displayname="§b洁净度">
 		if(nbt['mID']==1172){return YELLOW+(nbt['mEfficiency'] / 100).toFixed(0)+ BLUE + "%"}
 	</line>
-	
-	<line displayname="§b当前模式2 ">
-		if(nbt['mFastMode']==0 && (nbt['mID']==31074||nbt['mID']==865||nbt['mID']==866)){return YELLOW+'低速16X'}
-		if(nbt['mFastMode']==1 && (nbt['mID']==31074||nbt['mID']==865||nbt['mID']==866)){return YELLOW+'高速48X'}
-	</line>
-		
+	<!--endregion-->
+
+	<!--region 大采矿-->
 	<line displayname="§b区块加载 ">
 		if(nbt['chunkLoadingEnabled']==1){return GREEN+'开启'}
 		if(nbt['chunkLoadingEnabled']==0){return RED+'关闭'}
@@ -1064,9 +2383,12 @@
 	<line displayname="§b区块半径 ">
 		if(nbt['chunkRadiusConfig']>=0){return BOLD+(nbt['chunkRadiusConfig']*16)}
 	</line>
+	<!--endregion-->
+
+	<!--region ME仓室-->
 	<line displayname="§6ME-自动拉取">
 		if(nbt['autoStock']==1) {return GREEN+'获得AE的全部力量！'}
-		if(nbt['autoStock']==0) {return GREE+'手动标记所需的物品'}
+		if(nbt['autoStock']==0) {return GREEN+'手动标记所需的物品'}
 	</line>
 	<line displayname="§6ME-其余面连接">
 		if(nbt['additionalConnection']==1) {return GREEN+'可以从别的面连接'}
@@ -1092,8 +2414,9 @@
 			return outputString;
 		};
 	</line>
+	<!--endregion-->
 
-	<!-- 集成矿处工作模式 -->
+	<!--region 集成矿处工作模式-->
 	<line displayname="工作模式">
 		if(nbt['mID']==1132)
 		switch(nbt['ssMode']){
@@ -1104,8 +2427,9 @@
 			case 4:return YELLOW+"粉碎-浸洗-粉碎-离心 17秒"; break;
 		}
 	</line>
+	<!--endregion-->
 
-	<!-- 鸿蒙之眼_Home -->
+	<!--region 鸿蒙之眼-->
 	<line displayname="§6动画">
 		if (nbt['eyeOfHarmonyOutputanimationsEnabled']==0){return GREEN+"拯救FPS"}
 		if (nbt['eyeOfHarmonyOutputanimationsEnabled']==1){return animatedText("压缩星系","模拟宇宙","创造时空",0,DRED)}
@@ -1117,49 +2441,49 @@
 	</line>
 	<line displayname="§6运行配方">
 		if (nbt['mID']!=15410 || nbt['Inventory']==undefined || nbt['Inventory']['0']==undefined){return null}
-		var gRN = name(nbt['Inventory']['0']);
-		var gRT = eohBlockTier();
-		if (gRT < 0){return YELLOW + gRN + " §8[" + EOHDBG + "]"}
-		if (gRN.indexOf("T" + gRT + ": ") != 0){gRN = "T" + gRT + ": " + gRN}
-		return YELLOW + gRN
+		var recipeName = name(nbt['Inventory']['0']);
+		var blockTier = eohBlockTier();
+		if (blockTier < 0){return YELLOW + recipeName + " §8[" + blockTierFailureReason + "]"}
+		if (recipeName.indexOf("T" + blockTier + ": ") != 0){recipeName = "T" + blockTier + ": " + recipeName}
+		return YELLOW + recipeName
 	</line>
 	<line displayname="§6压缩时空场">
-		var gEOHC = eohGrade("tt.infodata.eoh.spacetime_compression.grade");
-		if (nbt['mID']!=15410 || gEOHC<=0){return null}
-		var gEOHCmax = (gEOHC > 8) ? 10 : gEOHC;
+		var compressionGrade = eohGrade("tt.infodata.eoh.spacetime_compression.grade");
+		if (nbt['mID']!=15410 || compressionGrade<=0){return null}
+		var maxRecipeTier = (compressionGrade > 8) ? 10 : compressionGrade;
 		/*
-		var gEOHCt = "";
-		var gEOHRa = eohBlockTier();
-		if (gEOHRa >= 0){
-			var gEOHCd = (1 - Math.pow(0.97, Math.max(0, gEOHC - 1 - Math.min(8, Math.max(0, gEOHRa - 1))))) * 100;
-			if (gEOHCd > 0){gEOHCt = "\\n" + animatedText("配方耗时","时序快进","星体凋亡",0,LPURPLE) + TAB + ALIGNRIGHT + YELLOW + "-" + eohPct(gEOHCd) + BLUE + "%"}
+		var discountText = "";
+		var blockTier = eohBlockTier();
+		if (blockTier >= 0){
+			var discountPct = (1 - Math.pow(0.97, Math.max(0, compressionGrade - 1 - Math.min(8, Math.max(0, blockTier - 1))))) * 100;
+			if (discountPct > 0){discountText = "\\n" + animatedText("配方耗时","时序快进","星体凋亡",0,LPURPLE) + TAB + ALIGNRIGHT + YELLOW + "-" + eohPct(discountPct) + BLUE + "%"}
 		}
-		return eohGradeName(gEOHC) + gEOHCt + "\\n" + animatedText("配方上限","坍缩边缘","视界尽头",0,LPURPLE) + TAB + ALIGNRIGHT + WHITE + (gEOHCmax > 9 ? BOLD : "") + "T" + gEOHCmax
+		return eohGradeName(compressionGrade) + discountText + "\\n" + animatedText("配方上限","坍缩边缘","视界尽头",0,LPURPLE) + TAB + ALIGNRIGHT + WHITE + (maxRecipeTier > 9 ? BOLD : "") + "T" + maxRecipeTier
 		*/
-		return eohGradeName(gEOHC) + "\\n" + animatedText("配方上限","坍缩边缘","视界尽头",0,LPURPLE) + TAB + ALIGNRIGHT + WHITE + (gEOHCmax > 9 ? BOLD : "") + "T" + gEOHCmax
+		return eohGradeName(compressionGrade) + "\\n" + animatedText("配方上限","坍缩边缘","视界尽头",0,LPURPLE) + TAB + ALIGNRIGHT + WHITE + (maxRecipeTier > 9 ? BOLD : "") + "T" + maxRecipeTier
 	</line>
 	<line displayname="§6时间膨胀场">
-		var gEOHT = eohGrade("tt.infodata.eoh.time_dilation.grade");
-		if (nbt['mID']!=15410 || gEOHT<=0){return null}
+		var dilationGrade = eohGrade("tt.infodata.eoh.time_dilation.grade");
+		if (nbt['mID']!=15410 || dilationGrade<=0){return null}
 		/*
-		return eohGradeName(gEOHT) + "\\n" +
-			animatedText("配方耗时","时序快进","星体凋亡",0,LPURPLE) + TAB + ALIGNRIGHT + YELLOW + "-" + eohPct((1 - Math.pow(2, 1 - gEOHT)) * 100) + BLUE + "%" + "\\n" +
-			animatedText("成功几率","星象校准","因果锚定",0,LPURPLE) + TAB + ALIGNRIGHT + YELLOW + "-" + eohPct((gEOHT - 1) * 9.25) + BLUE + "%"
+		return eohGradeName(dilationGrade) + "\\n" +
+		animatedText("配方耗时","时序快进","星体凋亡",0,LPURPLE) + TAB + ALIGNRIGHT + YELLOW + "-" + eohPct((1 - Math.pow(2, 1 - dilationGrade)) * 100) + BLUE + "%" + "\\n" +
+		animatedText("成功几率","星象校准","因果锚定",0,LPURPLE) + TAB + ALIGNRIGHT + YELLOW + "-" + eohPct((dilationGrade - 1) * 9.25) + BLUE + "%"
 		*/
-		return eohGradeName(gEOHT)
+		return eohGradeName(dilationGrade)
 	</line>
 	<line displayname="§6稳定力场">
-		var gEOHS = eohGrade("tt.infodata.eoh.stabilisation.grade");
-		if (nbt['mID']!=15410 || gEOHS<=0){return null}
+		var stabilisationGrade = eohGrade("tt.infodata.eoh.stabilisation.grade");
+		if (nbt['mID']!=15410 || stabilisationGrade<=0){return null}
 		/*
-		var gEOHSm = (gEOHS - 1) * 5;
-		var gEOHSw = (9 - gEOHS) * 5;
-		return eohGradeName(gEOHS) + "\\n" +
-			animatedText("物质产量","口袋宇宙","星尘汲取",0,LPURPLE) + TAB + ALIGNRIGHT + YELLOW + "-" + eohPct(gEOHSm) + BLUE + "%" + "\\n" +
-			animatedText("成功几率","星象校准","因果锚定",0,LPURPLE) + TAB + ALIGNRIGHT + YELLOW + "+" + eohPct(gEOHSm) + BLUE + "%" +
-			(gEOHSw > 0 ? ("\\n" + animatedText("能量输出","星核涌流","永恒能源",0,LPURPLE) + TAB + ALIGNRIGHT + YELLOW + "-" + eohPct(gEOHSw) + BLUE + "%") : "")
+		var materialBonus = (stabilisationGrade - 1) * 5;
+		var energyPenalty = (9 - stabilisationGrade) * 5;
+		return eohGradeName(stabilisationGrade) + "\\n" +
+		animatedText("物质产量","口袋宇宙","星尘汲取",0,LPURPLE) + TAB + ALIGNRIGHT + YELLOW + "-" + eohPct(materialBonus) + BLUE + "%" + "\\n" +
+		animatedText("成功几率","星象校准","因果锚定",0,LPURPLE) + TAB + ALIGNRIGHT + YELLOW + "+" + eohPct(materialBonus) + BLUE + "%" +
+		(energyPenalty > 0 ? ("\\n" + animatedText("能量输出","星核涌流","永恒能源",0,LPURPLE) + TAB + ALIGNRIGHT + YELLOW + "-" + eohPct(energyPenalty) + BLUE + "%") : "")
 		*/
-		return eohGradeName(gEOHS)
+		return eohGradeName(stabilisationGrade)
 	</line>
 	<line displayname="§6成功几率">
 		if (nbt['eyeOfHarmonyOutputrecipeSuccessChance']!=undefined && nbt['mActive']==1){
@@ -1167,104 +2491,172 @@
 		}
 	</line>
 	<line displayname="§6§k6§r§6星阵§k6§r">
-		AAeoh=nbt['eyeOfHarmonyOutputastralArrayAmount'];
-		if (nbt['mID']==15410 && AAeoh!=0){return YELLOW+standards(AAeoh)}
+		astralArray=nbt['eyeOfHarmonyOutputastralArrayAmount'];
+		if (nbt['mID']==15410 && astralArray!=0){return YELLOW+standards(astralArray)}
 	</line>
 	<line displayname="§6§k6§r§6并行§k6§r">
-		PAeoh=nbt['eyeOfHarmonyOutputparallelAmount'];
-		if (nbt['mID']==15410 && PAeoh!=0 && AAeoh!=0){return YELLOW+standards(PAeoh)}
+		parallelAmount=nbt['eyeOfHarmonyOutputparallelAmount'];
+		if (nbt['mID']==15410 && parallelAmount!=0 && astralArray!=0){return YELLOW+standards(parallelAmount)}
 	</line>
 	<line displayname="§6输出电量">
-		EUOutputEOH = formatBytes3(""+nbt['eyeOfHarmonyOutputoutputEU_BigInt']);
-		if (nbt['mActive']==1 && nbt['mID']==15410){return YELLOW+sci_format(EUOutputEOH)+GOLD+" EU"}
+		outputEu = formatBytes3(""+nbt['eyeOfHarmonyOutputoutputEU_BigInt']);
+		if (nbt['mActive']==1 && nbt['mID']==15410){return YELLOW+sci_format(outputEu)+GOLD+" EU"}
 	</line>
 	<line displayname="§6消耗电量">
-		EUInputEOH = Math.abs(formatBytes3(""+nbt['eyeOfHarmonyOutputusedEU']));
-		if (nbt['mActive']==1 && nbt['mID']==15410){return YELLOW+sci_format(EUInputEOH)+GOLD+" EU"}
+		inputEu = Math.abs(formatBytes3(""+nbt['eyeOfHarmonyOutputusedEU']));
+		if (nbt['mActive']==1 && nbt['mID']==15410){return YELLOW+sci_format(inputEu)+GOLD+" EU"}
 	</line>
 	<line displayname="§6发电功率">
-		EuEOH = Math.abs(EUInputEOH-EUOutputEOH);
-		if (nbt['mActive']==1 && nbt['mID']==15410 && EUOutputEOH > EUInputEOH ){
-			return avgPower(Math.floor(EuEOH / nbt['mMaxProgresstime']))
+		netEu = Math.abs(inputEu-outputEu);
+		if (nbt['mActive']==1 && nbt['mID']==15410 && outputEu > inputEu ){
+			return avgPower(Math.floor(netEu / nbt['mMaxProgresstime']))
 		}
 	</line>
 	<line displayname="§6耗电功率">
-		if (nbt['mActive']==1 && nbt['mID']==15410 && EUInputEOH > EUOutputEOH ){
-			return avgPower(Math.floor(EuEOH / nbt['mMaxProgresstime']))
+		if (nbt['mActive']==1 && nbt['mID']==15410 && inputEu > outputEu ){
+			return avgPower(Math.floor(netEu / nbt['mMaxProgresstime']))
 		}
 	</line>
 	<line displayname="§6恒星等离子需求">
-		RMeoh=nbt['stored.fluid.rawstarmatter'];
-		Cau = 12.4/Math.pow(10,6)*Math.pow(10,9)*PAeoh*Caceoh();
-		if (nbt['mID']==15410 && nbt['mActive']==0 && AAeoh!=0 && nbt['Inventory'][0]['Count']!=undefined) {
-			return YELLOW+(RMeoh/Cau*100).toFixed(2)+ BLUE + "%"+
-			"\\n"+AQUA+"("+YELLOW+standards(RMeoh)+"L"+GOLD+"/"+LPURPLE+standards(Cau)+"L"+AQUA+")"
+		rawStarMatterAmount=nbt['stored.fluid.rawstarmatter'];
+		catalystCost = 12.4/Math.pow(10,6)*Math.pow(10,9)*parallelAmount*eohCacheKey();
+		if (nbt['mID']==15410 && nbt['mActive']==0 && astralArray!=0 && nbt['Inventory'][0]['Count']!=undefined) {
+			return YELLOW+(rawStarMatterAmount/catalystCost*100).toFixed(2)+ BLUE + "%"+
+			"\\n"+AQUA+"("+YELLOW+standards(rawStarMatterAmount)+"L"+GOLD+"/"+LPURPLE+standards(catalystCost)+"L"+AQUA+")"
 		}
 	</line>
 	<line displayname="§6氢氦需求">
-		if (nbt['mID']==15410 && nbt['mActive']==0 && AAeoh==0) {
-			return "\\n"+AQUA+"("+YELLOW+standards(nbt['stored.fluid.hydrogen'])+"L"+GOLD+"/"+LPURPLE+Caceoh()+"GL"+AQUA+"氢)"+
+		if (nbt['mID']==15410 && nbt['mActive']==0 && astralArray==0) {
+			return "\\n"+AQUA+"("+YELLOW+standards(nbt['stored.fluid.hydrogen'])+"L"+GOLD+"/"+LPURPLE+eohCacheKey()+"GL"+AQUA+"氢)"+
 			"\\n"+AQUA+"("+YELLOW+standards(nbt['stored.fluid.helium'])+"L"+GOLD+"/"+LPURPLE+
-			Caceoh()+"GL"+AQUA+"氦)"
+			eohCacheKey()+"GL"+AQUA+"氦)"
 		}
 	</line>
 	<line displayname="§b本次岩浆净输出">
-		outputEOHSM = fluid_rawstarmatter - Cau ;
-		if (nbt['mID']==15410 && nbt['mActive']==1 && outputEOHSM>=0 && AAeoh!=0 ){
-			return AQUA + standards(Math.abs(outputEOHSM))+YELLOW + " L"
+		netStarmatter = rawStarMatterStored - catalystCost ;
+		if (nbt['mID']==15410 && nbt['mActive']==1 && netStarmatter>=0 && astralArray!=0 ){
+			return AQUA + standards(Math.abs(netStarmatter))+YELLOW + " L"
 		}
 	</line>
 	<line displayname="§b本次岩浆净消耗">
-		if (nbt['mID']==15410 && nbt['mActive']==1 && outputEOHSM<=0 && AAeoh!=0 ){
-			return AQUA + standards(Math.abs(outputEOHSM))+YELLOW + " L"
+		if (nbt['mID']==15410 && nbt['mActive']==1 && netStarmatter<=0 && astralArray!=0 ){
+			return AQUA + standards(Math.abs(netStarmatter))+YELLOW + " L"
 		}
 	</line>
 	<line displayname="§b时空产出">
-		var rtier = nbt['eyeOfHarmonyOutputrocketTier']+1;
-		var fluid_spaceTime = (PAeoh - nbt['eyeOfHarmonyOutputsuccessfulParallelAmount']) * 14400 * Math.pow(2,rtier) * nbt['eyeOfHarmonyOutputrecipeSuccessChance'].toFixed(2);
-		if (nbt['mID']==15410 && nbt['mActive']==1 && fluid_spaceTime > 0){
-			return AQUA + standards(fluid_spaceTime)+YELLOW + " L"
+		var rocketTier = nbt['eyeOfHarmonyOutputrocketTier']+1;
+		var spaceTimeAmount = (parallelAmount - nbt['eyeOfHarmonyOutputsuccessfulParallelAmount']) * 14400 * Math.pow(2,rocketTier) * nbt['eyeOfHarmonyOutputrecipeSuccessChance'].toFixed(2);
+		if (nbt['mID']==15410 && nbt['mActive']==1 && spaceTimeAmount > 0){
+			return AQUA + standards(spaceTimeAmount)+YELLOW + " L"
 		}
 	</line>
 	<line displayname="§b岩浆产出">
-		outputFluid_count = nbt['eyeOfHarmonyOutputfluidOutput']['eyeOfHarmonyOutputnumberOfFluids'];
-		fluid_Universium = nbt['eyeOfHarmonyOutputfluidOutput'][(outputFluid_count-1).toString() + "fluidAmount"];
-		fluid_rawstarmatter = nbt['eyeOfHarmonyOutputfluidOutput'][(outputFluid_count-2).toString() + "fluidAmount"];
-		if (nbt['mID']==15410 && nbt['mActive']==1 && fluid_Universium > 0){return AQUA + standards(fluid_rawstarmatter)+YELLOW + " L"}
+		fluidCount = nbt['eyeOfHarmonyOutputfluidOutput']['eyeOfHarmonyOutputnumberOfFluids'];
+		universiumAmount = nbt['eyeOfHarmonyOutputfluidOutput'][(fluidCount-1).toString() + "fluidAmount"];
+		rawStarMatterStored = nbt['eyeOfHarmonyOutputfluidOutput'][(fluidCount-2).toString() + "fluidAmount"];
+		if (nbt['mID']==15410 && nbt['mActive']==1 && universiumAmount > 0){return AQUA + standards(rawStarMatterStored)+YELLOW + " L"}
 	</line>
 	<line displayname="§b白矮星物质产出">
-		EOHspecialOutput = (nbt['eyeOfHarmonyOutputrecipeStarMatter']['FluidName']).toString();
-		if (nbt['mID']==15410 && nbt['mActive']==1 && EOHspecialOutput == "molten.whitedwarfmatter"){return AQUA + standards(fluid_Universium)+YELLOW + " L"}
+		specialOutput = (nbt['eyeOfHarmonyOutputrecipeStarMatter']['FluidName']).toString();
+		if (nbt['mID']==15410 && nbt['mActive']==1 && specialOutput == "molten.whitedwarfmatter"){return AQUA + standards(universiumAmount)+YELLOW + " L"}
 	</line>
 	<line displayname="§b黑矮星物质产出">
-		if (nbt['mID']==15410 && nbt['mActive']==1 && EOHspecialOutput == "molten.blackdwarfmatter"){return AQUA + standards(fluid_Universium)+YELLOW + " L"}
+		if (nbt['mID']==15410 && nbt['mActive']==1 && specialOutput == "molten.blackdwarfmatter"){return AQUA + standards(universiumAmount)+YELLOW + " L"}
 	</line>
 	<line displayname="§b宇宙素产出">
-		if (nbt['mID']==15410 && nbt['mActive']==1 && EOHspecialOutput == "molten.universium"){return AQUA + standards(fluid_Universium)+YELLOW + " L"}
+		if (nbt['mID']==15410 && nbt['mActive']==1 && specialOutput == "molten.universium"){return AQUA + standards(universiumAmount)+YELLOW + " L"}
 	</line>
+	<!--endregion-->
 
-	<!-- 戴森球_Galaxy -->
-	<line displayname="§6缓存数">
-		if (nbt['moduleCount']>=0){return YELLOW+standards(nbt['moduleCount'])+GOLD+" 个"}
+	<!--region 戴森球-->
+	<line displayname="§6模块缓存">
+		if(nbt['mID']==14001 && nbt['moduleCount']!=undefined){
+			return YELLOW+standards(nbt['moduleCount'])+RED+" / "+YELLOW+standards(10000)
+		}
 	</line>
-	<line displayname="§6总输出">
-		if (nbt['euPerTick']>=0 && nbt['mID']==14001){return YELLOW+sci_format(nbt['euPerTick'])+GOLD+" EU/t"}
-	</line>
-	<line displayname="§6输出电流">
-		if (nbt['euPerTick']>=0 && nbt['mID']==14001){return BLUE+standards((nbt['euPerTick']/nbt['eMaxGenEUmax']).toFixed())+GOLD+" A"}
-	</line>
-	<line displayname="§6输出电压">
-		if (nbt['eMaxGenEUmax']>=0 && nbt['mID']==14001){return BLUE+standards(nbt['eMaxGenEUmax'])+GOLD+" EU/t"}
-	</line>
+	<!--endregion-->
 
-	<!-- Debug&&传送机 -->
-	<line displayname="§dDebug输出电流">
-		if (nbt['eAMP']>=0){return YELLOW+standards(nbt['eAMP'])+GOLD+" A"}
+	<!--region Debug发电机-->
+	<line displayname="§d机器模式">
+		if(nbt['mID']==15498 && nbt['eProducing']!=undefined){
+			return (nbt['eProducing']==1) ? GREEN+"发电" : RED+"耗电"
+		}
 	</line>
+	<line displayname="§d传输模式">
+		if(nbt['mID']==15498 && nbt['eLaser']!=undefined){
+			return (nbt['eLaser']==1) ? GOLD+"激光" : BLUE+"电缆"
+		}
+	</line>
+	<line displayname="§d电压设定">
+		if(nbt['mID']==15498 && nbt['eUsingTiers']!=undefined){
+			var tierIndex = (nbt['eVoltageTier'] < 0) ? (nbt['eVoltageTier'] + 256) : nbt['eVoltageTier'];
+			if(nbt['eUsingTiers']==1){return (VTier[tierIndex] || "")}
+			return AQUA+"自定义"
+		}
+	</line>
+	<line displayname="§d输出电压">
+		if(nbt['mID']==15498 && nbt['eVoltage']!=undefined && nbt['eProducing']==1){
+			var tierIndex = (nbt['eVoltageTier'] < 0) ? (nbt['eVoltageTier'] + 256) : nbt['eVoltageTier'];
+			var outputVolt = (nbt['eUsingTiers']==1) ? (8 * Math.pow(4, tierIndex)) : nbt['eVoltage'];
+			return YELLOW+standards(outputVolt)+GOLD+" EU/t"
+		}
+	</line>
+	<line displayname="§d输出电流">
+		if(nbt['mID']==15498 && nbt['eAmperage']!=undefined && nbt['eProducing']==1){
+			return YELLOW+standards(nbt['eAmperage'])+GOLD+" A"
+		}
+	</line>
+	<line displayname="§d输入电压">
+		if(nbt['mID']==15498 && nbt['eVoltage']!=undefined && nbt['eProducing']==0){
+			var tierIndex = (nbt['eVoltageTier'] < 0) ? (nbt['eVoltageTier'] + 256) : nbt['eVoltageTier'];
+			var inputVolt = (nbt['eUsingTiers']==1) ? (8 * Math.pow(4, tierIndex)) : nbt['eVoltage'];
+			return YELLOW+standards(inputVolt)+GOLD+" EU/t"
+		}
+	</line>
+	<line displayname="§d输入电流">
+		if(nbt['mID']==15498 && nbt['eAmperage']!=undefined && nbt['eProducing']==0){
+			return YELLOW+standards(nbt['eAmperage'])+GOLD+" A"
+		}
+	</line>
+	<!--endregion-->
 
-	<line displayname="§dDebug输出电压">
-		if (nbt['eEUT']>=0){return YELLOW+standards(nbt['eEUT'])+GOLD+" EU/t"}
+	<!--region Debug能源仓-->
+	<line displayname="§d电压档位">
+		if(nbt['mID']==11304 && nbt['debugVTier']!=undefined){
+			return (VTier[nbt['debugVTier']] || "")
+		}
 	</line>
+	<line displayname="§d输入电压">
+		if(nbt['mID']==11304 && nbt['debugVTier']!=undefined){
+			return YELLOW+standards(8*Math.pow(4, nbt['debugVTier']))+GOLD+" EU/t"
+		}
+	</line>
+	<line displayname="§d输入电流">
+		if(nbt['mID']==11304 && nbt['debugAmperage']!=undefined){
+			return YELLOW+standards(nbt['debugAmperage'])+GOLD+" A"
+		}
+	</line>
+	<line displayname="§d补充间隔">
+		if(nbt['mID']==11304 && nbt['refillInterval']!=undefined){
+			return formatTimes(nbt['refillInterval'])
+		}
+	</line>
+	<!--endregion-->
+
+	<!--region Debug污染机-->
+	<line displayname="§d机器模式">
+		if(nbt['mID']==15495 && nbt['eConsuming']!=undefined){
+			return (nbt['eConsuming']==1) ? RED+"制造污染" : GREEN+"净化污染"
+		}
+	</line>
+	<line displayname="§d污染速率">
+		if(nbt['mID']==15495 && nbt['ePollution']!=undefined){
+			return ((nbt['eConsuming']==1) ? RED : GREEN)+standards(nbt['ePollution'])+GOLD+" /t"
+		}
+	</line>
+	<!--endregion-->
+
+	<!--region 传送机-->
 	<line displayname="§d传送机">
 		if (nbt['mID']==1145){return GOLD+'红石启动'}
 	</line>
@@ -1280,16 +2672,67 @@
 	<line displayname="§d目标维度ID">
 		if (nbt['mID']==1145){return GOLD+nbt['mTargetD']}
 	</line>
+	<!--endregion-->
+
+	<!--region 超立方体-->
 	<line displayname="§d频率">
 		if (nbt['mID']==834||nbt['mID']==833){return GOLD+nbt['mFrequency']}
 	</line>
-		
-	<!-- 大涡轮机器：功率 -->
-	<line displayname="§d涡轮功率">
-		if (nbt['mID']==31074 || nbt['mID']==865||nbt['mID']==866){return avgPower(Math.floor(Math.abs(nbt['mEUt'])*nbt['mEfficiency']/10000))}
+	<!--endregion-->
+
+	<!--region 涡轮-->
+	<line displayname="§6松紧模式">
+		if((nbt['mID']>=15519 && nbt['mID']<=15528) && nbt['turbineFitting']!=undefined){
+			return (nbt['turbineFitting']==1) ? YELLOW+"松" : AQUA+"紧"
+		}
 	</line>
+	<line displayname="§6转子种类">
+		if((nbt['mID']>=15519 && nbt['mID']<=15528)){
+			var rotor = turbineRotor();
+			if(rotor != null && rotor['tag']!=undefined && rotor['tag']['GT.ToolStats']!=undefined){
+				var materialKey = rotor['tag']['GT.ToolStats']['PrimaryMaterial'];
+				if(materialKey != undefined){
+					var materialName = "";
+					try{materialName = "" + Java.type('gregtech.api.enums.Materials').getRealMaterial(materialKey).getLocalizedName()}catch(materialErr){}
+					if(materialName == "" || materialName == "null"){materialName = materialKey}
+					return WHITE + materialName
+				}
+			}
+		}
+	</line>
+	<line displayname="§6转子耐久">
+		if((nbt['mID']>=15519 && nbt['mID']<=15528)){
+			var rotor = turbineRotor();
+			if(rotor != null && rotor['tag']!=undefined){
+				var toolStats = rotor['tag']['GT.ToolStats'];
+				if(toolStats!=undefined && toolStats['MaxDamage']>0 && toolStats['Damage']!=undefined){
+					var durabilityPct = (1-toolStats['Damage']/toolStats['MaxDamage'])*100;
+					return (durabilityPct < 25 ? RED : (durabilityPct < 50 ? YELLOW : GREEN)) + durabilityPct.toFixed(2) + BLUE + "%"
+				}
+			}
+		}
+	</line>
+	<line displayname="§6最佳流量">
+		if((nbt['mID']>=15524 && nbt['mID']<=15528)){
+			var flowRaw = infoRaw('GT5U.infodata.turbine.flow');
+			if(flowRaw == null){return RED+"无数据"}
+			var flowParts = (""+flowRaw).split(String.fromCharCode(92));
+			var flowChunks = [];
+			for(var ti=0; ti<flowParts.length; ti++){if(flowParts[ti] !== '') flowChunks.push(flowParts[ti])}
+			if(flowChunks.length > 2){
+				return YELLOW + flowChunks[1] + GOLD + " L/" + flowChunks[2]
+			}
+			return GRAY + (""+flowRaw).replace(/§./g,'')
+		}
+	</line>
+	<line displayname="§6运行效率">
+		if((nbt['mID']>=15519 && nbt['mID']<=15528) && nbt['mEfficiency']!=undefined && nbt['mEfficiency']!=0){
+			return YELLOW+((nbt['mEfficiency'])/100).toFixed(0)+BLUE+"%"
+		}
+	</line>
+	<!--endregion-->
 		
-	<!-- 锅炉：温度 -->
+	<!--region 锅炉：温度-->
 	<line displayname="§e温度">
 		if([100,105,114].indexOf(nbt['mID'])>-1){return nbt['mTemperature']+" / 500"+WHITE+" C"}
 		if([101,102].indexOf(nbt['mID'])>-1){return nbt['mTemperature']+" / 1000"+WHITE+" C"}
@@ -1297,68 +2740,26 @@
 		if(nbt['mID']==754){return nbt['mTemperature']+" / 1500"+WHITE+" C"}
 		if(nbt['mID']==755){return nbt['mTemperature']+" / 1750"+WHITE+" C"}
 	</line>
+	<!--endregion-->
 
-	<!-- 部件装配线 -->
+	<!--region 部件装配线-->
 	<line displayname="§6部件外壳等级">
 		if (nbt['casingTier']>=0 && nbt['mID']==32026){
-			var ct = nbt['casingTier'];
-			return GOLD+'('+GetVtier(ct >= 13 ? 2147483648 : 8*Math.pow(4,ct))+GOLD+')'
+			var casingTier = nbt['casingTier'];
+			return voltageTierName(casingTier >= 13 ? 2147483648 : 8*Math.pow(4,casingTier))
 		}
 	</line>
+	<!--endregion-->
 
-	<!-- 多方块发电机 -->
-	<line displayname="§d预计功率">
-		if(nbt['mID']!=15537)
-		if (nbt['mActive']==1){
-			var ID_996 = nbt['mID']==996;
-			var Efficiency = YELLOW+(ID_996?nbt['euProduction']:nbt['mEfficiency'])/100+ BLUE + "%";
-			var Ile = Math.floor(nbt['mEUt']*nbt['mEfficiency']/10000);
-			var Tle = ((Math.floor(Math.log(nbt['mPieces'])/Math.log(2))*2+100+nbt['mInfinityEggs'])/100*nbt['mEUt']).toFixed(0);
-			var Hle = ID_996?(Math.floor((16384*nbt['euProduction'])/10000)):Ile;
-			if (nbt['mID']==1171 || nbt['mID']==2105 || nbt['mID']==996 || nbt['mID']==31026) {
-				return GOLD+'('+GetVtier(Hle)+GOLD+')'+
-				"\\n"+(ID_996?"§d预计效率":"§d当前效率")+TAB+ALIGNRIGHT+Efficiency+
-				"\\n"+(ID_996?"§d预计发电":"§d当前发电")+TAB+ALIGNRIGHT+YELLOW+standards(Hle)+GOLD+" EU/t"
-			}
-			if (Arrayofbl(nbt['mID'])==false){
-				return GOLD+'('+GetVtier(nbt['mID']==19026?Tle:nbt['mEUt'])+GOLD+')'+
-				"\\n"+"§d当前效率"+TAB+ALIGNRIGHT+Efficiency+
-				"\\n"+"§d预计发电"+TAB+ALIGNRIGHT+YELLOW+standards(nbt['mID']==19026?Tle:nbt['mEUt'])+GOLD+" EU/t"
-			}
-		}
-	</line>
-
-	<line displayname="§d功耗总额">
-		if(nbt['mID']!=15537)
-		if(nbt['mID']!=1154)
-		if(nbt['mEUt']!=undefined && nbt['mEUt']!=0 && nbt['mID']!=1020 && nbt['mID']!=1021 && nbt['mID']!=1022 && nbt['mID']!=1023 && nbt['mID']!=31041 && nbt['mID']!=31074 && nbt['mID']!=865 && nbt['mID']!=866)
-		if(nbt['mStoredSteam']==0)
-		if(nbt['mMaxProgresstime']!=0){
-			return GOLD+sci_format(nbt['mMaxProgresstime']*Math.abs(nbt['mEUt']))+GOLD+' EU'
-		}
-		if(nbt['mMaxProgresstime']!=0 && nbt['eLongEUPerTick']!=0 &&nbt['mID']==1004){
-			return GOLD+sci_format(nbt['mMaxProgresstime']*Math.abs(nbt['eLongEUPerTick']))+GOLD+' EU'
-		}
-	</line>
-	<line displayname="§d缓存能量">
-		if(nbt['mStoredEnergy']!=0 && nbt['mID']!=13106){return GREEN+sci_format(nbt['mStoredEnergy'])+GOLD+" EU"}
-	</line>
-	<line displayname="§d机器功率">
-		if(nbt['eRating']==undefined && nbt['mID']!=1154)
-		if(nbt['mEUt']!=undefined && nbt['mID']!=1020 && nbt['mID']!=1021 && nbt['mID']!=1022 && nbt['mID']!=1023 && nbt['mID']!=31041 && nbt['mID']!=31074 && nbt['mID']!=865 && nbt['mID']!=866 && nbt['mStoredSteam']==0)
-		{
-			return avgPower(Math.abs(nbt['mEUt']))
-		}
-	</line>
-
-	<!-- 有源变压器 -->
+	<!--region 有源变压器-->
 	<line displayname="§d路由功率">
 		if(nbt['mID']==15300 && nbt['transferredLast5Secs']!=undefined){
 			return avgPower(Math.abs(nbt['transferredLast5Secs']))
 		}
 	</line>
+	<!--endregion-->
 
-	<!-- 反物质锻炉 -->
+	<!--region 反物质锻炉-->
 	<line displayname="§6反物质存储">
 		if(nbt['mID']==32027 && nbt['guiAntimatterAmount']!=undefined){
 			return AQUA + standards(nbt['guiAntimatterAmount']) + YELLOW + " L"
@@ -1386,17 +2787,17 @@
 	</line>
 	<line displayname="§6反物质期望">
 		if(nbt['mID']==32027 && nbt['guiAntimatterAmount']>0){
-			var axC = (nbt['ooForgeC'] == undefined) ? 0 : nbt['ooForgeC'];
-			var axA = (nbt['ooForgeA'] == undefined) ? 0 : nbt['ooForgeA'];
-			var axV = Math.round((0.2 + axA) * Math.pow(nbt['guiAntimatterAmount'], 0.5 + axC));
-			if(axV > 0){return GREEN + "+" + standards(axV) + YELLOW + " L"}
+			var containmentMod = (nbt['ooForgeC'] == undefined) ? 0 : nbt['ooForgeC'];
+			var activationMod = (nbt['ooForgeA'] == undefined) ? 0 : nbt['ooForgeA'];
+			var expectedAmount = Math.round((0.2 + activationMod) * Math.pow(nbt['guiAntimatterAmount'], 0.5 + containmentMod));
+			if(expectedAmount > 0){return GREEN + "+" + standards(expectedAmount) + YELLOW + " L"}
 		}
 	</line>
 	<line displayname="§6反物质变化">
 		if(nbt['mID']==32027){
-			var afC = forgeNum('gg.infodata.antimatter_forge.change');
-			if(afC != null && afC != 0){
-				return (afC > 0 ? GREEN + "+" : RED + "-") + standards(Math.abs(afC)) + YELLOW + " L"
+			var netChange = forgeNum('gg.infodata.antimatter_forge.change');
+			if(netChange != null && netChange != 0){
+				return (netChange > 0 ? GREEN + "+" : RED + "-") + standards(Math.abs(netChange)) + YELLOW + " L"
 			}
 		}
 	</line>
@@ -1412,8 +2813,8 @@
 	</line>
 	<line displayname="§d被动消耗">
 		if(nbt['mID']==32027){
-			var afP = forgeNum('gg.infodata.antimatter_forge.passive');
-			if(afP != null && afP > 0){return YELLOW + standards(afP) + GOLD + " EU/t"}
+			var passiveCost = forgeNum('gg.infodata.antimatter_forge.passive');
+			if(passiveCost != null && passiveCost > 0){return YELLOW + standards(passiveCost) + GOLD + " EU/t"}
 		}
 	</line>
 	<line displayname="§5§nG§r§5重力流体">
@@ -1428,66 +2829,50 @@
 	</line>
 	<line displayname="§d主动消耗">
 		if(nbt['mID']==32027){
-			var afA = forgeNum('gg.infodata.antimatter_forge.active');
-			if(afA != null && afA > 0){return YELLOW + standards(afA) + GOLD + " EU/t"}
+			var activeCost = forgeNum('gg.infodata.antimatter_forge.active');
+			if(activeCost != null && activeCost > 0){return YELLOW + standards(activeCost) + GOLD + " EU/t"}
 		}
 	</line>
 	<line displayname="§d总功率">
 		if(nbt['mID']==32027){
-			var afP2 = forgeNum('gg.infodata.antimatter_forge.passive');
-			var afA2 = forgeNum('gg.infodata.antimatter_forge.active');
-			if(afP2 != null && afA2 != null && (afP2 + afA2) > 0){return avgPower(afP2 + afA2)}
+			var passiveCost = forgeNum('gg.infodata.antimatter_forge.passive');
+			var activeCost = forgeNum('gg.infodata.antimatter_forge.active');
+			if(passiveCost != null && activeCost != null && (passiveCost + activeCost) > 0){return avgPower(passiveCost + activeCost)}
 		}
 	</line>
+	<!--endregion-->
 
-	<!-- 反物质发电 -->
+	<!--region 反物质发电-->
 	<line displayname="§d输出功率">
 		if(nbt['mID']==32028){
-			var slE = forgeNum('gg.infodata.antimatter_generator.eu_produced');
-			if(slE != null && slE > 0){return avgPower(slE / 100)}
+			var producedEu = forgeNum('gg.infodata.antimatter_generator.eu_produced');
+			if(producedEu != null && producedEu > 0){return avgPower(producedEu / 100)}
 		}
 	</line>
+	<!--endregion-->
 
-	<!-- 大型硅岩反应堆 -->
+	<!--region 大型硅岩反应堆-->
 	<line displayname="§6冷却效率">
 		if(nbt['mID']==15537 && nbt['mActive']==1 && nbt['mTimes']!=undefined){
-			var nrT = infoText('GT5U.multiblock.problems.efficiency.fmt');
-			var nrN = (nrT == null) ? null : ("" + nrT).replace(/§./g, '').match(/[0-9]+/g);
-			if(nrN != null) {return YELLOW + nrN[nrN.length-1] + BLUE + "%"}
+			var efficiencyText = infoText('GT5U.multiblock.problems.efficiency.fmt');
+			var efficiencyNums = (efficiencyText == null) ? null : ("" + efficiencyText).replace(/§./g, '').match(/[0-9]+/g);
+			if(efficiencyNums != null) {return YELLOW + efficiencyNums[efficiencyNums.length-1] + BLUE + "%"}
 		}
 	</line>
 	<line displayname="§6激发倍率">
 		if(nbt['mID']==15537 && nbt['mActive']==1 && nbt['mTimes']>0) {return YELLOW + nbt['mTimes']}
 	</line>
 	<line displayname="§d发电总额">
-		var nrQ = (nbt['mID']==15537 && nbt['mActive']==1 && nbt['mMaxProgresstime']>0) ? lnrPower() : 0;
-		if(nrQ > 0) {return GOLD + sci_format(nbt['mMaxProgresstime'] * nrQ) + GOLD + " EU"}
+		var powerPerTick = (nbt['mID']==15537 && nbt['mActive']==1 && nbt['mMaxProgresstime']>0) ? laserOutputPower() : 0;
+		if(powerPerTick > 0) {return GOLD + sci_format(nbt['mMaxProgresstime'] * powerPerTick) + GOLD + " EU"}
 	</line>
 	<line displayname="§d输出功率">
-		var nrP = (nbt['mID']==15537 && nbt['mActive']==1) ? lnrPower() : 0;
-		if(nrP > 0) {return avgPower(nrP)}
+		var outputPower = (nbt['mID']==15537 && nbt['mActive']==1) ? laserOutputPower() : 0;
+		if(outputPower > 0) {return avgPower(outputPower)}
 	</line>
-	<line displayname="§b无线EU功耗">
-		if (nbt['costingWirelessEUTemp']!=undefined&&Math.abs(nbt['costingWirelessEUTemp'])!=0){return YELLOW+standards(Math.abs(nbt['costingWirelessEUTemp']))+GOLD+' EU/t'}
-	</line>
-	<line displayname="§6玻璃等级-tier ">
-		var Gname = ['硼玻璃','钛','钨钢','镀铑钯','铱','锇','中子','宇宙中子','无尽','超时空',];
-		var Tier = ['§eHV','§7EV','§aIV','§dLuv','§bZPM','§2UV','§4UHV','§5UEV','§9§n§lUIV','§c§n§lUMV'];
-		if(nbt['glassTier']<=12 && nbt['glassTier']!=0){return YELLOW+Gname[nbt['glassTier']-3]+WHITE+'('+Tier[nbt['glassTier']-3]+WHITE+')'}
-	</line>
-	<line displayname="§6玻璃等级-tier ">
-		var Gname = ['硼玻璃','钛','钨钢','镀铑钯','铱','锇','中子','宇宙中子','无尽','超时空',];
-		var Tier = ['§eHV','§8EV','§aIV','§dLuv','§bZPM','§2UV','§4UHV','§5UEV','§9§n§lUIV','§c§n§lUMV'];
-		if(nbt['mGlassTier']<=12 && nbt['mGlassTier']!=0){return YELLOW+Gname[nbt['mGlassTier']-3]+WHITE+'('+Tier[nbt['mGlassTier']-3]+WHITE+')'}
-	</line>
+	<!--endregion-->
 
-	<!-- 多方块机器于未完全修复情况下的功率 -->
-	<line displayname="hud.msg.greg.power.unfix">
-		if(nbt['mEUt']!=0) if(nbt['mEUt']!=undefined)
-		if(nbt['mWrench']==0 || nbt['mScrewdriver']==0 || nbt['mSoftHammer']==0 || nbt['mHardHammer']==0 || nbt['mSolderingTool']==0 || nbt['mCrowbar']==0){return YELLOW+Math.abs(nbt['mEUt'])*1.1+GOLD+" EU/t"}
-	</line>
-
-	<!-- 蒸汽机器：功率 -->
+	<!--region 蒸汽机器：功率-->
 	<line displayname="§9蒸汽需求">
 		if(nbt['mEUt']!=0 && nbt['mActive']==1)if(nbt['mEUt']!=undefined)
 		{
@@ -1499,10 +2884,11 @@
 			if(nbt['mStoredSteam']!=0){return YELLOW+standards(Math.abs(nbt['mEUt'])*2)+WHITE + "  L/t"}
 		}
 	</line>
+	<!--endregion-->
 		
-	<!-- 机器/电池箱缓存能量 -->
+	<!--region 机器/电池箱缓存能量-->
 	<line displayname="§d最大输入">
-		if (isBetteryBuffer(nbt['mID']) && isCharger(nbt['mID'])==false){
+		if (isBatteryBuffer(nbt['mID']) && isCharger(nbt['mID'])==false){
 			var b=0;
 			for(var i=0;i<nbt['Inventory'].length;i++){
 				if(nbt['Inventory'][i]['tag']!=undefined){
@@ -1514,26 +2900,27 @@
 				}
 			}
 			return YELLOW+b*2+GOLD+' A'+
-					"\\n"+"§d最大输出"+TAB+ALIGNRIGHT+YELLOW+b+GOLD+' A'
+			"\\n"+"§d最大输出"+TAB+ALIGNRIGHT+YELLOW+b+GOLD+' A'
 		}
 	</line>
 	<line displayname="§d电池总和">
-		if (isBetteryBuffer(nbt['mID'])){
+		if (isBatteryBuffer(nbt['mID'])){
 			var a=0;
-				for(var i=0;i<nbt['Inventory'].length;i++){
-					if(nbt['Inventory'][i]['tag']!=undefined){
-						if(nbt['Inventory'][i]['tag']['GT.ItemCharge']!=undefined){
-							a=a+nbt['Inventory'][i]['tag']['GT.ItemCharge'];
-						}else if(nbt['Inventory'][i]['tag']['charge']!=undefined){
-							a=a+nbt['Inventory'][i]['tag']['charge'];
-						}
+			for(var i=0;i<nbt['Inventory'].length;i++){
+				if(nbt['Inventory'][i]['tag']!=undefined){
+					if(nbt['Inventory'][i]['tag']['GT.ItemCharge']!=undefined){
+						a=a+nbt['Inventory'][i]['tag']['GT.ItemCharge'];
+					}else if(nbt['Inventory'][i]['tag']['charge']!=undefined){
+						a=a+nbt['Inventory'][i]['tag']['charge'];
 					}
 				}
-				return YELLOW+sci_format(a)+GOLD+" EU"
+			}
+			return YELLOW+sci_format(a)+GOLD+" EU"
 		}
 	</line>
+	<!--endregion-->
 
-	<!-- 兰波顿 -->
+	<!--region 兰波顿-->
 	<line displayname="§b无线模式 ">
 		if(nbt['wireless_mode']==1 && nbt['wireless_mode']!=undefined){return GREEN+'兰波顿开无线,你就等着§c§l看烟花§a罢'}
 		if(nbt['wireless_mode']==0 && nbt['wireless_mode']!=undefined){return GREEN+'杂鱼~杂鱼~无线都开不起的杂鱼~'}
@@ -1571,7 +2958,7 @@
 		if(false) return avgPower(infoNum('kekztech.infodata.lapotronic_super_capacitor.avg_eu_out.hour1'));
 	</line>
 	<line displayname="§d电容数量">
-		var capC = capCounts();
+		var capC = capacitorCounts();
 		var cp = [];
 		if(capC.UHV > 0) cp.push(VTier[9] + GOLD + "×" + capC.UHV);
 		if(capC.UEV > 0) cp.push(VTier[10] + GOLD + "×" + capC.UEV);
@@ -1580,32 +2967,35 @@
 		if(cp.length > 0) return cp.join(" ");
 	</line>
 	<line displayname="§d电容最大下载功率">
-		var capD = capCounts();
+		var capD = capacitorCounts();
 		if(capD.UHV + capD.UEV + capD.UIV + capD.UMV > 0){
 			var capOut = avgPower(Math.round(capD.UHV * 1e10 + capD.UEV * 1e12 + capD.UIV * 1e14 + capD.UMV * 1e16));
-			var wEu = infoNum('kekztech.infodata.lapotronic_super_capacitor.wireless_eu');
-			if(wEu != null && wEu != '0'){
-				capOut = capOut + "\\n" + animatedText('无线电网', '虚空储能', '以太之力', 0, DRED) + TAB + ALIGNRIGHT + YELLOW + (wEu.length > 15 ? sci_format(wEu) : standards(wEu)) + GOLD + " EU";
+			var wirelessEu = infoNum('kekztech.infodata.lapotronic_super_capacitor.wireless_eu');
+			if(wirelessEu != null && wirelessEu != '0'){
+				capOut = capOut + "\\n" + animatedText('无线电网', '虚空储能', '以太之力', 0, DRED) + TAB + ALIGNRIGHT + YELLOW + (wirelessEu.length > 15 ? sci_format(wirelessEu) : standards(wirelessEu)) + GOLD + " EU";
 			}
 			return capOut;
 		}
 	</line>
+	<!--endregion-->
 
-	<!-- 蒸汽存量 -->
+	<!--region 蒸汽存量-->
 	<line displayname="§9蒸汽存量">
 		if(nbt['mSteam']['Amount']!=undefined){return AQUA + standards(nbt['mSteam']['Amount']) + YELLOW + " L"}
 	</line>
 	<line displayname="§9蒸汽存量">
 		if(nbt['mStoredSteam']!=0){return AQUA + standards(nbt['mStoredSteam']*2) + YELLOW + " L"}
 	</line>
+	<!--endregion-->
 		
-	<!-- 大型热交换器：效率 -->
+	<!--region 大型热交换器：效率-->
 	<line displayname="§b效率">
 		if(nbt['mActive']!=0)
 		if(nbt['mID']==1154){return YELLOW+((nbt['mEfficiency']) / 100).toFixed(0)+ BLUE + "%"}
 	</line>
+	<!--endregion-->
 		
-	<!-- 大型热交换器：蒸汽生产速度 -->
+	<!--region 大型热交换器：蒸汽生产速度-->
 	<line displayname="§9正在生产">
 		if(nbt['mActive']!=0) if(nbt['mEUt']!=undefined) if(nbt['mID']==1154)
 		if(nbt['superheated']==0){
@@ -1613,8 +3003,9 @@
 			return GREEN+"蒸汽: "+YELLOW+standards(Math.abs(nbt['mEUt'])*2*effHU/10000)+WHITE + "  L/t"
 		}
 	</line>
+	<!--endregion-->
 		
-	<!-- 大型热交换器：过热蒸汽生产速度 -->
+	<!--region 大型热交换器：过热蒸汽生产速度-->
 	<line displayname="§9正在生产">
 		if(nbt['mActive']!=0) if(nbt['mEUt']!=undefined) if(nbt['mID']==1154)
 		if(nbt['superheated']==1){
@@ -1622,29 +3013,9 @@
 			return GREEN+"过热蒸汽: "+YELLOW+standards(Math.abs(nbt['mEUt'])*effHU2/10000)+WHITE + "  L/t"
 		}
 	</line>
+	<!--endregion-->
 		
-	<!-- 大型涡轮机：转子耐久 -->
-	<line displayname="§b转子耐久">
-		a=nbt['Inventory']['0']['tag']['GT.ToolStats']['Damage'];
-		b=nbt['Inventory']['0']['tag']['GT.ToolStats']['MaxDamage'];
-		if(nbt['mEUt']!=undefined)
-		if(nbt['mID']==1131 || nbt['mID']==865 || nbt['mID']==866 || nbt['mID']==1151 || nbt['mID']==1152 || nbt['mID']==1153){return YELLOW+((1-a/b)*100).toFixed(2)+ BLUE + "%"}
-	</line>
-		
-	<!-- 大型涡轮机：效率 -->
-	<line displayname="§b效率">
-		if(nbt['mEfficiency']!=0)if(nbt['mEfficiency']!=undefined)
-		if(nbt['mID']==1131 || nbt['mID']==865 || nbt['mID']==866 || nbt['mID']==1151 || nbt['mID']==1152 || nbt['mID']==1153){return YELLOW+((nbt['mEfficiency']) / 100).toFixed(0)+ BLUE + "%"}
-	</line>
-		
-	<!-- 大型涡轮机：是否运行 -->
-	<line displayname="§b状态">
-		if(nbt['mEUt']!=undefined)
-		if(nbt['mID']==1131 || nbt['mID']==865 || nbt['mID']==866 || nbt['mID']==1151 || nbt['mID']==1152 || nbt['mID']==1153){
-		switch(nbt['mActive']){case 0:return RED+"停止运行";break; case 1:return GREEN+"运行正常";break;}}
-	</line>
-		
-	<!-- 大型锅炉：蒸汽生产速度 -->
+	<!--region 大型锅炉：蒸汽生产速度-->
 	<line displayname="§b蒸汽生产">
 		if(nbt['mActive']!=0) if(nbt['mEUt']!=undefined)
 		if(nbt['mID']==1020 || nbt['mID']==1021 || nbt['mID']==1022 || nbt['mID']==1023){
@@ -1656,30 +3027,16 @@
 			return YELLOW+standards(steamLB)+WHITE + "  L/t"
 		}
 	</line>
+	<!--endregion-->
 		
-	<!-- 大型柴油引擎：效率 -->
+	<!--region 大型柴油引擎：效率-->
 	<line displayname="§b效率">
 		if(nbt['mEfficiency']!=0) if(nbt['mEfficiency']!=undefined)
 		if(nbt['mID']==1171){return YELLOW+((nbt['mEfficiency']) / 100).toFixed(0)+ BLUE + "%"}
 	</line>
+	<!--endregion-->
 
-	<!-- 多方块机器需要维修 -->
-	<line displayname="§c注意 !">
-		if(nbt['mWrench']==0 || nbt['mScrewdriver']==0 || nbt['mSoftHammer']==0 || nbt['mHardHammer']==0 || nbt['mSolderingTool']==0 || nbt['mCrowbar']==0 || nbt['eCertainS']>0){
-		return RED+"xx 需要维护 xx"}
-	</line>
-	<line displayname="§c注意 !">
-		if(nbt['mWrench']==0){return RED+"xx 需要扳手 xx"}
-		if(nbt['mScrewdriver']==0){return RED+"xx 需要螺丝刀 xx"}
-		if(nbt['mSoftHammer']==0){return RED+"xx 需要软锤 xx"}
-		if(nbt['mHardHammer']==0){return RED+"xx 需要锤子 xx"}
-		if(nbt['mHardHammer']==0){return RED+"xx 需要锤子 xx"}
-		if(nbt['mSolderingTool']==0){return RED+"xx 需要电烙铁 xx"}
-		if(nbt['mCrowbar']==0){return RED+"xx 需要撬棍 xx"}
-		if(nbt['eCertainS']>0){return RED+"xx 需要定元 xx"}
-	</line>
-		
-	<!-- 能源仓 -->
+	<!--region 能源仓-->
 	<line displayname="§d电压输入">
 		for(i=0;i<=9;i++){
 			if(nbt['mID']==40+i||nbt['mID']==150+i||nbt['mID']==690+i){return GREEN+standards(8*Math.pow(4,i))+GOLD+" EU/t"}
@@ -1691,8 +3048,9 @@
 			if(nbt['mID']==15100+i||nbt['mID']==15110+i||nbt['mID']==15120+i){return GREEN+standards(8192*Math.pow(4,i))+GOLD+" EU/t"}
 		}
 	</line>
+	<!--endregion-->
 
-	<!-- 机器/电池箱内电池总能量 -->
+	<!--region 机器/电池箱内电池总能量-->
 	<line displayname="§9电池总和">
 		a=0;
 		b=0;
@@ -1707,13 +3065,14 @@
 			}
 		};
 		if(a!=0){
-		return GREEN+sci_format(a)+GOLD+" EU"}
+			return GREEN+sci_format(a)+GOLD+" EU"}
 	</line>
+	<!--endregion-->
 		
-	<!-- 电池箱 -->
+	<!--region 电池箱-->
 	<line displayname="§9电压输出">
 		for(i=0;i<=9;i++){
-		if(nbt['mID']==160+i||nbt['mID']==170+i||nbt['mID']==180+i||nbt['mID']==190+i||nbt['mID']==30+i||nbt['mID']==690+i){return GREEN+8*Math.pow(4,i)+GOLD+" EU/t"}
+			if(nbt['mID']==160+i||nbt['mID']==170+i||nbt['mID']==180+i||nbt['mID']==190+i||nbt['mID']==30+i||nbt['mID']==690+i){return GREEN+8*Math.pow(4,i)+GOLD+" EU/t"}
 		}
 		for(i=0;i<=5;i++){
 			if(nbt['mID']==11240+i||nbt['mID']==11250+i||nbt['mID']==11260+i||nbt['mID']==11270+i){
@@ -1723,9 +3082,10 @@
 			}
 		}
 	</line>
+	<!--endregion-->
 
-	<!-- 蒸汽大机器物品输出 -->
-	<line displayname="§6物品输出">
+	<!--region 蒸汽大机器输出-->
+	<line displayname="§6物品输出物品输出">
 		if (nbt['mActive']==1 && (nbt['mID']==31041 || nbt['mID']==31078 || (nbt['mID']>=31080 && nbt['mID']<=31087))) {
 			var outputString = "";
 			var iname = [];
@@ -1735,30 +3095,29 @@
 			var slot = 0;
 			var OilIf = nbt['mOutputItemsLength']==undefined?16:(nbt['mOutputItemsLength']+1);
 			for (var i=0;i<OilIf;i++){
-					if (nbt['mOutputItem'+i]==undefined){continue;}
-					else {
-						str = "mOutputItem"+i;
-						coutile++;
-						Idamage = nbt[str]['id']+":"+nbt[str]['Damage'];
-						if (id_match.indexOf(Idamage)==-1){
-							iname[slot] = name(nbt[str]);
-							icount[slot] = nbt[str]['Count'];
-							id_match[slot] = Idamage;
-							slot++;
-						}
-						else {icount[id_match.indexOf(Idamage)] += nbt[str]['Count'];}}
-				}
-			if (coutile!=0){outputString +=GOLD+"循环"+GREEN+coutile+GOLD+"次" + ALIGNRIGHT+"\\n";
-			for (var i=0;i<iname.length;i++){
-				outputString += YELLOW + standards(icount[i]) + "个" + GREEN + iname[i] +ALIGNRIGHT;
-				if (i!=iname.length-1){
-					outputString +=  "\\n" ;
-				}
+				if (nbt['mOutputItem'+i]==undefined){continue;}
+				else {
+					str = "mOutputItem"+i;
+					coutile++;
+					Idamage = nbt[str]['id']+":"+nbt[str]['Damage'];
+					if (id_match.indexOf(Idamage)==-1){
+						iname[slot] = name(nbt[str]);
+						icount[slot] = nbt[str]['Count'];
+						id_match[slot] = Idamage;
+						slot++;
+					}
+					else {icount[id_match.indexOf(Idamage)] += nbt[str]['Count'];}}
 			}
-			return outputString;}
+			if (coutile!=0){outputString +=GOLD+"循环"+GREEN+coutile+GOLD+"次" + ALIGNRIGHT+"\\n";
+				for (var i=0;i<iname.length;i++){
+					outputString += YELLOW + standards(icount[i]) + "个" + GREEN + iname[i] +ALIGNRIGHT;
+					if (i!=iname.length-1){
+						outputString +=  "\\n" ;
+					}
+				}
+				return outputString;}
 		}
 	</line>
-	<!-- 蒸汽大机器流体输出 -->
 	<line displayname="§6流体输出">
 		if (nbt['eFlip'] != undefined && nbt['mActive']==1 && (nbt['mID']==31041 || nbt['mID']==31078 || (nbt['mID']>=31080 && nbt['mID']<=31087))) {
 			var outputString2 = "";
@@ -1771,327 +3130,62 @@
 			for (var i=0;i<OilIf;i++){
 				if (nbt['mOutputFluids'+i]==undefined){continue;}
 				else {
-						str = "mOutputFluids"+i;
-						coutile++;
-						Idamage = nbt[str]['FluidName'];
-						if (fname_match.indexOf(Idamage)==-1){
-							fname[slot] = fluidName(nbt[str]['FluidName']);
-							fcount[slot] = nbt[str]['Amount'];
-							fname_match[slot] = Idamage;
-							slot++;
-						}else {
-							fcount[fname_match.indexOf(Idamage)] += nbt[str]['Amount'];
-						}
+					str = "mOutputFluids"+i;
+					coutile++;
+					Idamage = nbt[str]['FluidName'];
+					if (fname_match.indexOf(Idamage)==-1){
+						fname[slot] = fluidName(nbt[str]['FluidName']);
+						fcount[slot] = nbt[str]['Amount'];
+						fname_match[slot] = Idamage;
+						slot++;
+					}else {
+						fcount[fname_match.indexOf(Idamage)] += nbt[str]['Amount'];
 					}
 				}
+			}
 			if (coutile!=0){outputString2 +=GOLD+"循环"+GREEN+coutile+GOLD+"次" + ALIGNRIGHT+"\\n";
-			for (var i=0;i<fname.length;i++){
-				outputString2 += AQUA + standards(fcount[i]) + YELLOW + " L" + GREEN + fname[i] +ALIGNRIGHT;
-				if (i!=fname.length-1){
-					outputString2 +=  "\\n" ;
+				for (var i=0;i<fname.length;i++){
+					outputString2 += AQUA + standards(fcount[i]) + YELLOW + " L" + GREEN + fname[i] +ALIGNRIGHT;
+					if (i!=fname.length-1){
+						outputString2 +=  "\\n" ;
+					}
 				}
-			}
-			return outputString2;}
+				return outputString2;}
 		}
 	</line>
+	<!--endregion-->
 
-	<!-- 量子计算机 -->
-	<line displayname="§a超频比">
-		if(nbt['mID']==15450 && nbt['mActive']==1) {return AQUA+nbt['eOverClock']}
+	<!--region 结束通用词条-->
+	<line displayname="§c注意 !">
+		if(nbt['mWrench']==0 || nbt['mScrewdriver']==0 || nbt['mSoftHammer']==0 || nbt['mHardHammer']==0 || nbt['mSolderingTool']==0 || nbt['mCrowbar']==0 || nbt['eCertainS']>0){
+			return RED+"xx 需要维护 xx"}
 	</line>
-	<line displayname="§a过压比">
-		if(nbt['mID']==15450 && nbt['mActive']==1) {return AQUA+nbt['eOverVolt']}
+	<line displayname="§c注意 !">
+		if(nbt['mWrench']==0){return RED+"xx 需要扳手 xx"}
+		if(nbt['mScrewdriver']==0){return RED+"xx 需要螺丝刀 xx"}
+		if(nbt['mSoftHammer']==0){return RED+"xx 需要软锤 xx"}
+		if(nbt['mHardHammer']==0){return RED+"xx 需要锤子 xx"}
+		if(nbt['mHardHammer']==0){return RED+"xx 需要锤子 xx"}
+		if(nbt['mSolderingTool']==0){return RED+"xx 需要电烙铁 xx"}
+		if(nbt['mCrowbar']==0){return RED+"xx 需要撬棍 xx"}
+		if(nbt['eCertainS']>0){return RED+"xx 需要定元 xx"}
 	</line>
-	<line displayname="§c机箱热量">
-		if(nbt['mID']==15450 && nbt['mActive']==1) {return RED+standards(nbt['eHeat'])}
-	</line>
-	<line displayname="§c最低算力需求">
-		if(nbt['eDataR'] != undefined && nbt['mActive']==1 && nbt['eDataR'] != 0) {return standards(nbt['eDataR']) +RED+ "/s"}
-	</line>
-	<line displayname="§6当前算力">
-		var cA = nbt['eDataA'];
-		var cMid = nbt['mID'];
-		if(cA != undefined && nbt['mActive']==1 && cMid != 15410 && (cA > 0 || [15311,15313,15331,14001,14003,14007,14008,14009].indexOf(cMid)!=-1)) {return YELLOW+standards(cA) +GREEN+ "/s"}
-	</line>
-	<line displayname="§6可用无线算力">
-		if(nbt['ooInfo']!=undefined){
-			for(var i=0;i<nbt['ooInfo'].length;i++){
-				var raw = nbt['ooInfo'][i];
-				if(raw!=undefined && raw.indexOf('tt.infodata.qc.total_wireless_computation')==0){
-					var txt = nbt['ooInfoDecodable'] ? Java.type('gregtech.api.interfaces.tileentity.IGregTechDeviceInformation').decode(raw) : raw;
-					var num = txt.match(/\\d+/g);
-					var v = num!=undefined ? num[num.length-1] : undefined;
-					if(v!=undefined) return YELLOW+standards(v)+GREEN+"/s";
-				}
-			}
-		}
-	</line>
-	<line displayname="§a总算力需求">
-		if(nbt['eComputationRequired'] != undefined && nbt['mActive']==1) {return GREEN+standards(nbt['eComputationRequired'] / 20)}
-	</line>
-	<line displayname="§9进度">
-		if(nbt['eComputationRequired'] != undefined && nbt['mActive']==1) {return YELLOW+standards(((nbt['eComputationRequired'] - nbt['eComputationRemaining']) / 20).toFixed(0)) +RED+ "/" +GOLD+ standards((nbt['eComputationRequired'] / 20 ))}
-	</line>
-	<line displayname="§b接口ID">
-		if(nbt['eID']>=0 && nbt['mID']==15441){return GOLD+nbt['eID']}
-	</line>
-
-	<!-- 加速火把 -->
-	<line displayname="§d加速范围">
-		if (nbt['mAccelMode']==0 && nbt['mRadius']>=0){return YELLOW+nbt['mRadius']+AQUA+'方块'}
-	</line>
-	<line displayname="§d加速等级">
-		if (nbt['mAccelMode']>=0 && nbt['mSpeed']>=0){return YELLOW+Math.pow(2,nbt['mSpeed'])+AQUA+'X'}
-	</line>
-	<!-- Nxer's机器 -->
-	<line displayname="§b§k6§r§b恒星-行星系数§k6">
-		if (nbt['stellarAndPlanetCoefficient']>=0 && (nbt['mID']==19014)){return GOLD+nbt['stellarAndPlanetCoefficient']}
-	</line>
-	<line displayname="§b§k6§r§b轨道等级§k6">
-		if (nbt['motorTier']>=0 && (nbt['mID']==19013)){return GOLD+nbt['motorTier']}
-	</line>
-	<line displayname="§b§k6§r§b过载时间§k6">
-		if (nbt['overloadTime']>=0 && nbt['mID']==19013){return GOLD+formatTimes(nbt['overloadTime'])}
-	</line>
-	<line displayname="§b§k6§r§b引力透镜时间§k6">
-		if (nbt['gravitationalLensTime']>=0 && nbt['mID']==19014){return GOLD+formatTimes(nbt['gravitationalLensTime'])}
-	</line>
-	<line displayname="§b§k6§r§b顶点环数§k6">
-		if (nbt['speedTotal']>=0 && (nbt['mID']==19003)){return GOLD+nbt['speedTotal']}
-	</line>
-	<line displayname="§b§k6§r§b环数§k6">
-		if (nbt['rings']>=0 && (nbt['mID']==19007)){return GOLD+nbt['rings']}
-	</line>
-	<line displayname="§b§k6§r§b线圈数§k6">
-		if (nbt['piece']>=0 && (nbt['mID']==19008)){return GOLD+nbt['piece']}
-	</line>
-	<line displayname="§b§k6§r§b层数§k6">
-		if (nbt['piece']>=0 && (nbt['mID']==19009)){return GOLD+nbt['piece']}
-		if (nbt['piece']>=0 && (nbt['mID']==19011)){return GOLD+nbt['piece']}
-	</line>
-	<line displayname="§b§k6§r§b发生器等级§k6">
-		var Gent=['遏制','终极遏制','粗制','原始','稳定','先进','卓越','异星','完美','太初','鸿蒙'];
-		if (nbt['fieldGeneratorTier']>=0 && (nbt['mID']==19010||nbt['mID']==19012)){return GOLD+Gent[nbt['fieldGeneratorTier']-1]}
-	</line>
-	<line displayname="§b§k6§r§b并行数§k6">
-		if (nbt['rings']>=0 && (nbt['mID']==19007)){return GOLD+nbt['rings']*8}
-		if (nbt['piece']>=0 && (nbt['mID']==19008 || nbt['mID']==19009)){return GOLD+nbt['piece']*8}
-		if (nbt['piece']>=0 && (nbt['mID']==19011)){return GOLD+nbt['piece']*24}
-	</line>
-	<line displayname="§b§k6§r§b无损超频§k6">
-		if (nbt['enablePerfectOverclockSignal']==0 && (nbt['mID']==19002)){return AQUA+"不那么高贵的有损"}
-		if (nbt['speedTotal']<8 && (nbt['mID']==19003)){return AQUA+"不那么高贵的有损"}
-		if (nbt['piece']<16 && (nbt['mID']==19011)){return AQUA+"不那么高贵的有损"}
-		if (nbt['enablePerfectOverclockSignal']==1 && (nbt['mID']==19002)){return GOLD+"高贵的无损"}
-		if (nbt['speedTotal']>=8 && (nbt['mID']==19003)){return GOLD+"高贵的无损"}
-		if (nbt['piece']>=16 && (nbt['mID']==19011)){return GOLD+"高贵的无损"}
-	</line>
-	<line displayname="§b机器模式">
-		if (nbt['mID']==19001)
-			switch(nbt['mode']){
-				case 0:return Mode("深度化学扭曲仪");break;
-				case 1:return Mode("化学反应釜");break;
-			}
-		if (nbt['mID']==19002 )
-			switch(nbt['mode']){
-				case 0:return Mode("激光蚀刻模式");break;
-				case 1:return Mode("光子掌控者");break;
-			}
-		if (nbt['mID']==19003 )
-			switch(nbt['mode']){
-				case 0:return Mode("奇迹顶点模式");break;
-				case 1:return Mode("量子逆变模式");break;
-			}
-		if (nbt['mID']==19004 )
-			switch(nbt['mode']){
-				case 0:return Mode("压模机");break;
-				case 1:return Mode("卷板机");break;
-				case 2:return Mode("冲压机床");break;
-				case 3:return Mode("锻造锤");break;
-			}
-		if (nbt['mID']==19005 )
-			switch(nbt['mode']){
-				case 0:return Mode("流体固化模式");break;
-				case 1:return Mode("流体提取模式");break;
-			}
-		if (nbt['mID']==19006 ){return Mode("搅拌机")}
-		if (nbt['mID']==19007 )
-			switch(nbt['mode']){
-				case 0:return Mode("电磁离析机");break;
-				case 1:return Mode("磁化机");break;
-			}
-		if (nbt['mID']==19008 ){return Mode("线材扎机")}
-		if (nbt['mID']==19009 )
-			switch(nbt['mode']){
-				case 0:return Mode("切割机模式");break;
-				case 1:return Mode("切片机模式");break;
-				case 2:return Mode("车床模式");break;
-			}
-		if (nbt['mID']==19010)
-			switch(nbt['mode']){
-				case 0:return Mode("压缩机模式");break;
-				case 1:return Mode("提取机模式");break;
-				case 2:return Mode("粒子对撞机模式");break;
-				case 3:return Mode("电动聚爆压缩机");break;
-			}
-		if (nbt['mID']==19011)
-			switch(nbt['mode']){
-				case 0:return Mode("电解机模式");break;
-				case 1:return Mode("离心机模式");break;
-			}
-		if (nbt['mID']==19012)
-			switch(nbt['mode']){
-				case 0:return Mode("高压釜模式");break;
-				case 1:return Mode("晶胞铸造器");break;
-				case 2:return Mode("化学浸洗机");break;
-			}
-		if (nbt['mID']==19014)
-			switch(nbt['mode']){
-				case 0:return Mode("发电模式");break;
-				case 1:return Mode("浓缩光子模式");break;
-			}
-		if (nbt['mID']==19016)
-			switch(nbt['mode']){
-				case 0:return Mode("合金冶炼炉模式");break;
-				case 1:return Mode("恒星锻炉模式");break;
-			}
-		if (nbt['mID']==19025)
-			switch(nbt['mode']){
-				case 0:return Mode("细菌培养缸模式");break;
-				case 1:return Mode("培养缸自动化模式");break;
-				case 2:return Mode("酿造室模式");break;
-				case 3:return Mode("发酵槽模式");break;
-			}
-		if (nbt['mID']==19500)
-			switch(nbt['mode']){
-				case 0:return Mode("符文雕刻模式");break;
-				case 1:return Mode("魔力灌注模式");break;
-			}
-		if (nbt['mID']==19031)
-			switch(nbt['mode']){
-				case 0:return Mode("蒸馏塔模式");break;
-				case 1:return Mode("蒸馏室模式");break;
-			}
-		if (nbt['mID']==19037)
-			switch(nbt['mode']){
-				case 0:return Mode("熔炉模式");break;
-				case 1:return Mode("合金炉模式");break;
-			}
-		if (nbt['mID']==19046)
-			switch(nbt['mode']){
-				case 0:return Mode("电弧炉");break;
-				case 1:return Mode("等离子电弧炉");break;
-				case 2:return Mode("聚变反应堆");break;
-				case 3:return Mode("星核发生器");break;
-			}
-		if (nbt['mID']==19048)
-			switch(nbt['fluidMode']){
-				case 0:return Mode("装罐机");break;
-				case 1:return Mode("流体灌装机");break;
-			}
-		if (nbt['mID']==19052)
-			switch(nbt['fluidMode']){
-				case 0:return Mode("装罐机");break;
-				case 1:return Mode("流体灌装机");break;
-			}
-		if (nbt['mID']==19030){
-			if (nbt['isWirelessMode']==0){
-				switch(nbt['mode']){
-					case 0:return Mode("高速模式");break;
-					case 1:return Mode("饕餮模式");break;
-				}
-			}else{return LPURPLE+"无线模式"}
-		}
-	</line>
-	<line displayname="§b聚变线圈等级">
-		var fusionCoil = ['超导线圈','压缩聚变','进阶压缩聚变','MK-II原型','MK-II','进阶高能线圈'];
-		if (nbt['mID']==19046 && nbt['compactFusionCoilTier']>0){return fusionCoil[nbt['compactFusionCoilTier']-1]}
-	</line>
-	<line displayname="§d龙蛋:">
-		if (nbt['mID']==19026){
-			return LPURPLE+nbt['mDragonEggs']+
-					"\\n"+"§a爬行者蛋:"+TAB+ALIGNRIGHT+GREEN+nbt['mCrepperEggs']+
-					"\\n"+"§6§k6§r§6无尽之蛋:§k6§r"+TAB+ALIGNRIGHT+GOLD+nbt['mInfinityEggs']+
-					"\\n"+"§6当前层级:"+TAB+ALIGNRIGHT+GOLD+nbt['mPieces']
-		}
-	</line>
-	<line displayname="§b熔炼并行数">
-		if (nbt['mID']==19037){
-			if (nbt['coilTier']==1){
-				return YELLOW+standards(nbt['maxProcessNormalMode'])+GOLD+'个'
-			}
-			if (nbt['coilTier']>1){return LPURPLE+"无限并行"}
-		}
-	</line>
-	<!-- Nxer's 人造恒星 -->
-	<line displayname="§6§k6§b稳定力场§6§k6">
-		var Gent=['粗制','原始','稳定','先进','卓越','异星','完美','太初','鸿蒙'];
-		if (nbt['tierStabilisationField']>=2 && nbt['mID']==19015){return GOLD+Gent[nbt['tierStabilisationField']-2]}
-	</line>
-	<line displayname="§6§k6§b压缩时空场§6§k6">
-		var Gent=['粗制','原始','稳定','先进','卓越','异星','完美','太初','鸿蒙'];
-		if (nbt['tierDimensionField']>=2 && nbt['mID']==19015){return GOLD+Gent[nbt['tierDimensionField']-2]}
-	</line>
-	<line displayname="§6§k6§b时间膨胀场§6§k6">
-		var Gent=['粗制','原始','稳定','先进','卓越','异星','完美','太初','鸿蒙'];
-		if (nbt['tierTimeField']>=2 && nbt['mID']==19015){return GOLD+Gent[nbt['tierTimeField']-2]}
-	</line>
-	<line displayname="§6§k6§b发电的倍率§6§k6">
-		if (nbt['outputMultiplier']>=0 && nbt['mID']==19015){return GOLD+GREEN+nbt['outputMultiplier'].toFixed(0)+GOLD}
-	</line>
-	<line displayname="§6§k6§b原料回收率§6§k6">
-		if (nbt['rewardContinuous']>=0 && nbt['mID']==19015){return GOLD+YELLOW+nbt['tierStabilisationField']*nbt['tierDimensionField']*nbt['tierTimeField']/10+ BLUE + "%"}
-	</line>
-	<line displayname="§6§k6§b连续运行奖励§6§k6">
-		if (nbt['rewardContinuous']>=0 && nbt['mID']==19015){return YELLOW+(nbt['rewardContinuous']+100)+ BLUE + "%"}
-	</line>
-	<line displayname="§6§k6§b人造恒星发电总额§6§k6">
-		var total = (nbt['currentOutputEU']*nbt['outputMultiplier']*(nbt['rewardContinuous']+100)/100).toFixed(0);
-		if (nbt['mActive']==1 && nbt['mID']==19015){return YELLOW+standards(total/128)+colorcir('MAX',3,1)+'\\n'+YELLOW+standards(total*16777216)+AQUA+' EU/T'}
-	</line>
-	<!-- Nxer's戴森球 -->
-	<line displayname="§d§k6§r§d接收能量存储§k6">
-		if (nbt['storageEU']>=0 && (nbt['mID']==19014)){return YELLOW+standards(nbt['storageEU'])+GOLD+" EU"}
-	</line>
-	<line displayname="§d§k666§r§d接收能量§k666">
-		if (nbt['usedPowerPoint']>=0 && (nbt['mID']==19014 && nbt['gravitationalLensTime']==0)){return YELLOW+standards(nbt['usedPowerPoint'])+GOLD+" EU/t"}
-		if (nbt['usedPowerPoint']>=0 && (nbt['mID']==19014 && nbt['gravitationalLensTime']!=0)){return YELLOW+standards(nbt['usedPowerPoint']*2)+GOLD+" EU/t"}
-	</line>
-	<!-- 武德之眼_HappinessMaster -->
-	<line displayname="§6存量-水:">
-		if (nbt['mID']==19034 && nbt['mActive']==0){
-			return AQUA+standards(nbt['storedWater'])+YELLOW+" L"+
-					"\\n"+"§6存量-岩浆:"+TAB+ALIGNRIGHT+AQUA+standards(nbt['storedLava'])+YELLOW+" L"
-		}
-	</line>
-
-	<!-- 结束通用词条 -->
 	<line displayname="§9工作进程">
 		if(nbt['mMaxProgresstime']!=0)
-		if(nbt['mID']!=1154 && nbt['mID']!=1131 && nbt['mID']!=1020 && nbt['mID']!=1021 && nbt['mID']!=1022 && nbt['mID']!=1023 && nbt['mID']!=1171)
+		if(nbt['mID']!=1154 && nbt['mID']!=1131 && nbt['mID']!=1020 && nbt['mID']!=1021 && nbt['mID']!=1022 && nbt['mID']!=1023 && nbt['mID']!=1171 && nbt['mID']!=3015)
 		if(nbt['mMaxProgresstime']!=undefined)
-		{ 	var outpu = "";
-		tian=shi=fen=miao=kk=0;
-		ccc=ddd=nbt['mMaxProgresstime'];
-		if(ddd==1)return colorcir("你已经",0,1)+colorcir("超",1)+colorcir("到1T啦",0,1);
-		bbb=ddd-nbt['mProgresstime'];
-		for(i=1;ddd>i<<10;i*=10){kk++;if(kk>8)break;}
-		aaa=((ddd-bbb)*100/ddd).toFixed(kk);
-
-		for(i=0;i<2;i++){
-		if(ccc>1728000){tian=Math.floor(ccc/1728000);ccc=ccc-tian*1728000;outpu=outpu+DRED+tian+DRED+"天";}
-		if(ccc>72000||tian>0){shi=Math.floor(ccc/72000);ccc=ccc-shi*72000;outpu=outpu+RED+shi+RED+"时";}
-		if(ccc>1200||tian>0||shi>0){fen=Math.floor(ccc/1200);ccc=ccc-fen*1200;outpu=outpu+AQUA+fen+AQUA+"分";}
-		miao=ccc/20;
-		if(i==1&&(tian+shi+fen)!=0||ccc>200)miao=Math.floor(miao);
-		outpu=outpu+GREEN+miao+GREEN+"秒";
-		if(i==0){out =outpu;outpu = "";ccc=bbb;}
-		}
-		fda=aaa+ BLUE + "%"+ ALIGNRIGHT+"\\n"+GREEN+"需耗时"+WHITE+out+TAB+ALIGNRIGHT+"§9剩余";
-		if((100/3)>aaa)outpu=RED+fda+RED+outpu;
-		else if((100/1.5)>aaa)outpu=YELLOW+fda+YELLOW+outpu;
-		else outpu=GREEN+fda+GREEN+outpu;
-		return outpu+ALIGNRIGHT;
+		{
+			var totalTicks = nbt['mMaxProgresstime'];
+			if(totalTicks==1){return colorcir("你已经",0,1)+colorcir("超",1)+colorcir("到1T啦",0,1)}
+			var leftTicks = totalTicks-nbt['mProgresstime'];
+			var decimals = 0;
+			for(var scale=1; totalTicks>scale<<10; scale*=10){decimals++;if(decimals>8)break;}
+			var percentDone = ((totalTicks-leftTicks)*100/totalTicks).toFixed(decimals);
+			var headerLine = percentDone+BLUE+"%"+ALIGNRIGHT+"\\n"+GREEN+"需耗时"+WHITE+formatTimes(totalTicks)+TAB+ALIGNRIGHT+"§9剩余";
+			var leftText = formatTimes(leftTicks);
+			if((100/3)>percentDone){return RED+headerLine+RED+leftText+ALIGNRIGHT}
+			if((100/1.5)>percentDone){return YELLOW+headerLine+YELLOW+leftText+ALIGNRIGHT}
+			return GREEN+headerLine+GREEN+leftText+ALIGNRIGHT
 		}
 	</line>
 	<line displayname="§9自动输出">
@@ -2101,6 +3195,47 @@
 	<line>
 		if(nbt['mAllowInputFromOutputSide']==1){return "输出面允许输入"}
 	</line>
+	<line displayname="§d输出功率">
+		if(isGeneratorMachine(nbt['mID'])==true){return}
+		if(nbt['mID']==15537 || nbt['mID']==32028){return}
+		if(nbt['mActive']!=1){return}
+		var pw = Math.floor(Math.abs(nbt['mEUt'])*nbt['mEfficiency']/10000);
+		if(!(pw > 0) && nbt['euPerTick'] > 0){pw = nbt['euPerTick']}
+		if(!(pw > 0) && nbt['euProduction'] > 0){pw = Math.floor(16384*nbt['euProduction']/10000)}
+		if(pw > 0){return avgPower(pw)}
+	</line>
+	<line displayname="§d功耗总额">
+		if(isGeneratorMachine(nbt['mID'])==false){return}
+		if(nbt['mID']!=15537)
+		if(nbt['mID']!=1154)
+		if(nbt['mEUt']!=undefined && nbt['mEUt']!=0 && nbt['mID']!=1020 && nbt['mID']!=1021 && nbt['mID']!=1022 && nbt['mID']!=1023 && nbt['mID']!=31041 && nbt['mID']!=31074 && nbt['mID']!=865 && nbt['mID']!=866)
+		if(nbt['mStoredSteam']==0 || nbt['mID']==15756)
+		if(nbt['mMaxProgresstime']!=0){
+			if(nbt['mID']==15756 && nbt['ooInfoMap']!=undefined && nbt['ooInfoMap']['energyUsage']!=undefined){
+				return GOLD+sci_format(nbt['mMaxProgresstime']*parseFloat(nbt['ooInfoMap']['energyUsage'])*maintenancePenalty())+GOLD+' EU'
+			}
+			return GOLD+sci_format(nbt['mMaxProgresstime']*Math.abs(nbt['mEUt'])*maintenancePenalty())+GOLD+' EU'
+		}
+		if(nbt['mMaxProgresstime']!=0 && nbt['eLongEUPerTick']!=0 &&nbt['mID']==1004){
+			return GOLD+sci_format(nbt['mMaxProgresstime']*Math.abs(nbt['eLongEUPerTick']))+GOLD+' EU'
+		}
+	</line>
+	<line displayname="§d机器功率">
+		if(isGeneratorMachine(nbt['mID'])==false){return}
+		if(nbt['mActive']==1)
+		if((nbt['eRating']==undefined || nbt['mID']==15754 || nbt['mID']==15755 || nbt['mID']==15756 || nbt['mID']==15760) && nbt['mID']!=1154)
+		if(nbt['mEUt']!=undefined && nbt['mID']!=1020 && nbt['mID']!=1021 && nbt['mID']!=1022 && nbt['mID']!=1023 && nbt['mID']!=31041 && nbt['mID']!=31074 && nbt['mID']!=865 && nbt['mID']!=866 && (nbt['mStoredSteam']==0 || nbt['mID']==15754 || nbt['mID']==15755 || nbt['mID']==15756 || nbt['mID']==15760))
+		{
+			if((nbt['mID']==15754 || nbt['mID']==15755 || nbt['mID']==15756 || nbt['mID']==15760) && nbt['ooInfoMap']!=undefined && nbt['ooInfoMap']['energyUsage']!=undefined){
+				return avgPower(parseFloat(nbt['ooInfoMap']['energyUsage']))
+			}
+			return avgPower(Math.abs(nbt['mEUt'])*maintenancePenalty())
+		}
+	</line>
+	<line displayname="§d缓存能量">
+		if(nbt['mStoredEnergy']!=0 && nbt['mID']!=13106 && nbt['mID']!=15754 && nbt['mID']!=15755 && nbt['mID']!=15756 && nbt['mID']!=15757 && nbt['mID']!=15760){return GREEN+sci_format(nbt['mStoredEnergy'])+GOLD+" EU"}
+	</line>
+	<!--endregion-->
 </tileentity>
 
 </oo>
